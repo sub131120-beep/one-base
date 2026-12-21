@@ -1,0 +1,18 @@
+# Optional Render Web Service blueprint if you also want the Node.js /api/* backend running externally.
+# Pure static features + Firebase Auth + Firestore real-time chat/files work without this on Cloudflare Pages / Vercel / Netlify.
+services:
+  - type: web
+    name: one-base-api
+    runtime: node
+    plan: free
+    buildCommand: npm install && npm run build
+    startCommand: npx tsx server.ts
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: GEMINI_API_KEY
+        sync: false
+      - key: ONEBASE_ADMIN_CODE
+        sync: false
+      - key: SESSION_SECRET
+        generateValue: true

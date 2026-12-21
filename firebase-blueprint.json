@@ -1,0 +1,323 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Public profile record for a One.base member",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "nickname": { "type": "string", "maxLength": 40, "minLength": 1 },
+        "bio": { "type": "string", "maxLength": 300 },
+        "photoURL": { "type": "string", "maxLength": 500 },
+        "bannerURL": { "type": "string", "maxLength": 500 },
+        "visibility": { "type": "string", "enum": ["public", "friends", "private"] },
+        "level": { "type": "number" },
+        "xp": { "type": "number" },
+        "points": { "type": "number" },
+        "titleBadge": { "type": "string", "maxLength": 40 },
+        "themePreset": { "type": "string", "enum": ["obsidian", "slate", "bronze"] },
+        "status": { "type": "string", "enum": ["active", "suspended", "deleted_requested"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "nickname", "visibility", "level", "xp", "points", "status", "createdAt", "updatedAt"]
+    },
+    "UserPrivate": {
+      "title": "UserPrivate",
+      "description": "Private PII and settings record isolated per user",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "email": { "type": "string", "maxLength": 160 },
+        "dashboardWidgets": { "type": "array" },
+        "launcherFavorites": { "type": "array" },
+        "deletionRequestedAt": { "type": "string", "maxLength": 64 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "email", "updatedAt"]
+    },
+    "CommunityPost": {
+      "title": "CommunityPost",
+      "description": "Community board post across One.base boards",
+      "type": "object",
+      "properties": {
+        "authorId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "authorName": { "type": "string", "maxLength": 40 },
+        "board": { "type": "string", "enum": ["free", "qna", "game", "resource", "creator", "notice"] },
+        "title": { "type": "string", "maxLength": 120, "minLength": 1 },
+        "content": { "type": "string", "maxLength": 4000, "minLength": 1 },
+        "likesCount": { "type": "number" },
+        "commentsCount": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["authorId", "authorName", "board", "title", "content", "likesCount", "commentsCount", "createdAt", "updatedAt"]
+    },
+    "CommunityComment": {
+      "title": "CommunityComment",
+      "description": "Comment or reply belonging to a CommunityPost",
+      "type": "object",
+      "properties": {
+        "postId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "authorId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "authorName": { "type": "string", "maxLength": 40 },
+        "parentId": { "type": "string", "maxLength": 128 },
+        "content": { "type": "string", "maxLength": 1000, "minLength": 1 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["postId", "authorId", "authorName", "content", "createdAt"]
+    },
+    "UserLink": {
+      "title": "UserLink",
+      "description": "Free external bookmark/link managed by a member",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "title": { "type": "string", "maxLength": 80, "minLength": 1 },
+        "url": { "type": "string", "maxLength": 500 },
+        "description": { "type": "string", "maxLength": 240 },
+        "category": { "type": "string", "maxLength": 32 },
+        "clicks": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "title", "url", "category", "clicks", "createdAt"]
+    },
+    "CloudItem": {
+      "title": "CloudItem",
+      "description": "Private personal cloud file or folder metadata",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "name": { "type": "string", "maxLength": 120, "minLength": 1 },
+        "kind": { "type": "string", "enum": ["file", "folder", "image", "video", "document"] },
+        "folderId": { "type": "string", "maxLength": 128 },
+        "sizeBytes": { "type": "number" },
+        "visibility": { "type": "string", "enum": ["private", "link", "public"] },
+        "shareToken": { "type": "string", "maxLength": 64 },
+        "shareExpiresAt": { "type": "string", "maxLength": 64 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "name", "kind", "sizeBytes", "visibility", "createdAt", "updatedAt"]
+    },
+    "UserPortal": {
+      "title": "UserPortal",
+      "description": "Customizable personal start portal page",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "name": { "type": "string", "maxLength": 80, "minLength": 1 },
+        "description": { "type": "string", "maxLength": 300 },
+        "theme": { "type": "string", "enum": ["obsidian", "slate", "bronze"] },
+        "visibility": { "type": "string", "enum": ["public", "private"] },
+        "blocks": { "type": "array" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "name", "theme", "visibility", "blocks", "updatedAt"]
+    },
+    "GameScore": {
+      "title": "GameScore",
+      "description": "Recorded score for a One.base Game Center game",
+      "type": "object",
+      "properties": {
+        "gameId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "playerId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "playerName": { "type": "string", "maxLength": 40 },
+        "score": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["gameId", "playerId", "playerName", "score", "createdAt"]
+    },
+    "ContentReport": {
+      "title": "ContentReport",
+      "description": "Moderation report submitted by a user",
+      "type": "object",
+      "properties": {
+        "reporterId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "targetType": { "type": "string", "enum": ["post", "comment", "game", "download", "link", "portal"] },
+        "targetId": { "type": "string", "maxLength": 128 },
+        "reason": { "type": "string", "maxLength": 500, "minLength": 1 },
+        "status": { "type": "string", "enum": ["open", "resolved", "dismissed"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["reporterId", "targetType", "targetId", "reason", "status", "createdAt"]
+    },
+    "AdminRecord": {
+      "title": "AdminRecord",
+      "description": "Trusted admin role assignment record",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "role": { "type": "string", "enum": ["admin", "superadmin"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "role", "createdAt"]
+    },
+    "ChatChannel": {
+      "title": "ChatChannel",
+      "description": "One.base real-time chat channel or DM room",
+      "type": "object",
+      "properties": {
+        "serverName": { "type": "string", "minLength": 1, "maxLength": 40 },
+        "name": { "type": "string", "minLength": 1, "maxLength": 40 },
+        "kind": { "type": "string", "enum": ["public", "private", "group", "dm"] },
+        "description": { "type": "string", "maxLength": 160 },
+        "createdBy": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "createdByName": { "type": "string", "minLength": 1, "maxLength": 40 },
+        "memberIds": { "type": "array" },
+        "pinned": { "type": "boolean" },
+        "favorite": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["serverName", "name", "kind", "description", "createdBy", "createdByName", "memberIds", "createdAt", "updatedAt"]
+    },
+    "ChatMessage": {
+      "title": "ChatMessage",
+      "description": "Compact real-time chat message stored in a channel subcollection",
+      "type": "object",
+      "properties": {
+        "channelId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "senderId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "senderName": { "type": "string", "minLength": 1, "maxLength": 40 },
+        "content": { "type": "string", "minLength": 1, "maxLength": 1500 },
+        "replyToId": { "type": "string", "maxLength": 128 },
+        "replyPreview": { "type": "string", "maxLength": 120 },
+        "attachmentId": { "type": "string", "maxLength": 128 },
+        "attachmentName": { "type": "string", "maxLength": 120 },
+        "attachmentType": { "type": "string", "enum": ["image", "video", "file", "voice"] },
+        "attachmentMime": { "type": "string", "maxLength": 100 },
+        "attachmentSize": { "type": "number" },
+        "attachmentChunks": { "type": "number" },
+        "attachmentDurationSec": { "type": "number" },
+        "reactions": { "type": "object" },
+        "edited": { "type": "boolean" },
+        "deleted": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["channelId", "senderId", "senderName", "content", "reactions", "createdAt", "updatedAt"]
+    },
+    "ChatFile": {
+      "title": "ChatFile",
+      "description": "Metadata for an uploaded chat file or voice memo stored in chunks",
+      "type": "object",
+      "properties": {
+        "channelId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "ownerId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "name": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "mimeType": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "kind": { "type": "string", "enum": ["image", "video", "file", "voice"] },
+        "sizeBytes": { "type": "number" },
+        "chunkCount": { "type": "number" },
+        "durationSec": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["channelId", "ownerId", "name", "mimeType", "kind", "sizeBytes", "chunkCount", "createdAt"]
+    },
+    "ChatFileChunk": {
+      "title": "ChatFileChunk",
+      "description": "Base64 chunk of an uploaded chat file (kept well under 1 MiB)",
+      "type": "object",
+      "properties": {
+        "fileId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "ownerId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "index": { "type": "number" },
+        "data": { "type": "string", "minLength": 1, "maxLength": 350000 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["fileId", "ownerId", "index", "data", "createdAt"]
+    },
+    "ChatPresence": {
+      "title": "ChatPresence",
+      "description": "Real-time online presence record for chat members",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "name": { "type": "string", "minLength": 1, "maxLength": 40 },
+        "channelId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "online": { "type": "boolean" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "name", "channelId", "online", "updatedAt"]
+    },
+    "UserFriend": {
+      "title": "UserFriend",
+      "description": "Saved friend entry scoped to an owner user",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "friendUid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "friendName": { "type": "string", "minLength": 1, "maxLength": 40 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "friendUid", "friendName", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/profiles/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Public user profiles (PII-free)"
+    },
+    "/usersPrivate/{userId}": {
+      "schema": { "$ref": "#/entities/UserPrivate" },
+      "description": "Private user PII, email, dashboard and launcher settings"
+    },
+    "/posts/{postId}": {
+      "schema": { "$ref": "#/entities/CommunityPost" },
+      "description": "Community posts"
+    },
+    "/posts/{postId}/comments/{commentId}": {
+      "schema": { "$ref": "#/entities/CommunityComment" },
+      "description": "Comments under community posts"
+    },
+    "/links/{linkId}": {
+      "schema": { "$ref": "#/entities/UserLink" },
+      "description": "User-managed external links"
+    },
+    "/cloudItems/{itemId}": {
+      "schema": { "$ref": "#/entities/CloudItem" },
+      "description": "Personal cloud files and folders"
+    },
+    "/portals/{portalId}": {
+      "schema": { "$ref": "#/entities/UserPortal" },
+      "description": "Personal portal pages"
+    },
+    "/gameScores/{scoreId}": {
+      "schema": { "$ref": "#/entities/GameScore" },
+      "description": "Game Center score leaderboard records"
+    },
+    "/reports/{reportId}": {
+      "schema": { "$ref": "#/entities/ContentReport" },
+      "description": "Content and user moderation reports"
+    },
+    "/admins/{userId}": {
+      "schema": { "$ref": "#/entities/AdminRecord" },
+      "description": "Trusted administrator lookup collection"
+    },
+    "/chatChannels/{channelId}": {
+      "schema": { "$ref": "#/entities/ChatChannel" },
+      "description": "Real-time chat channels, groups, private rooms, and DMs"
+    },
+    "/chatChannels/{channelId}/messages/{messageId}": {
+      "schema": { "$ref": "#/entities/ChatMessage" },
+      "description": "Real-time chat messages under a channel"
+    },
+    "/chatFiles/{fileId}": {
+      "schema": { "$ref": "#/entities/ChatFile" },
+      "description": "Uploaded chat file and voice memo metadata"
+    },
+    "/chatFiles/{fileId}/chunks/{chunkId}": {
+      "schema": { "$ref": "#/entities/ChatFileChunk" },
+      "description": "Chunked base64 payloads for chat files and voice memos"
+    },
+    "/chatPresence/{userId}": {
+      "schema": { "$ref": "#/entities/ChatPresence" },
+      "description": "Real-time online presence for chat users"
+    },
+    "/userFriends/{userId}/list/{friendUid}": {
+      "schema": { "$ref": "#/entities/UserFriend" },
+      "description": "Persistent per-user friend list"
+    }
+  }
+}

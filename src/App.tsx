@@ -1,0 +1,587 @@
+import React, { useEffect, useState } from 'react';
+import { onAuthStateChanged, type User } from 'firebase/auth';
+import { doc, getDoc, serverTimestamp, setDoc } from 'firebase/firestore';
+import {
+  Bell,
+  Calendar,
+  Cloud,
+  Download,
+  ExternalLink,
+  Gamepad2,
+  Globe,
+  Grid,
+  Home,
+  LayoutDashboard,
+  Menu,
+  MessageSquare,
+  Search,
+  Shield,
+  ShieldAlert,
+  ShoppingBag,
+  Sparkles,
+  User as UserIcon,
+  Users,
+  X,
+} from 'lucide-react';
+import { AppErrorBoundary } from './components/ErrorBoundary';
+import { auth, db, testFirestoreConnection } from './lib/firebase';
+import {
+  apiFetch,
+  type DashboardWidgetConfig,
+  type EventEntry,
+  type GameEntry,
+  type ModuleId,
+  type NoticeItem,
+  type PointTx,
+  type WalletAccount,
+} from './lib/types';
+import { AdminAuthGate, AdminConsoleView, SecurityConsoleView } from './modules/AdminSecurityModules';
+import { AiModule } from './modules/AiModule';
+import { AuthModal } from './modules/AuthModal';
+import { ChatModule } from './modules/ChatModule';
+import { CloudModule } from './modules/CloudModule';
+import { CommunityModule } from './modules/CommunityModule';
+import { DashboardModule } from './modules/DashboardModule';
+import { DownloadsModule } from './modules/DownloadsModule';
+import { GamesModule } from './modules/GamesModule';
+import { LauncherModule, PortalModule } from './modules/LauncherPortalModule';
+import { LinksModule } from './modules/LinksModule';
+import { ProfileModule } from './modules/ProfileModule';
+import { ShopPointsModule } from './modules/ShopPointsModule';
+import { EventsModule, WorldModule } from './modules/WorldEventsModule';
+
+const DEFAULT_WIDGETS: DashboardWidgetConfig[] = [
+  { id: 'summary', label: '활동 및 포인트 요약', visible: true, size: 'wide' },
+  { id: 'chat', label: '채팅 광장', visible: true, size: 'normal' },
+  { id: 'games', label: '추천 게임', visible: true, size: 'normal' },
+  { id: 'events', label: '진행 중 이벤트', visible: true, size: 'normal' },
+  { id: 'quick', label: '빠른 실행', visible: true, size: 'normal' },
+  { id: 'notices', label: '공지 및 알림', visible: true, size: 'wide' },
+];
+
+const NAV_ITEMS: { id: ModuleId; label: string; group: string; icon: React.ReactNode }[] = [
+  { id: 'dashboard', label: '홈 대시보드', group: '기본', icon: <Home className="w-4 h-4" /> },
+  { id: 'launcher', label: '통합 런처', group: '기본', icon: <Grid className="w-4 h-4" /> },
+  { id: 'world', label: 'NEX 월드', group: '기본', icon: <Globe className="w-4 h-4" /> },
+  { id: 'chat', label: '채팅', group: '소통', icon: <MessageSquare className="w-4 h-4" /> },
+  { id: 'community', label: '커뮤니티', group: '소통', icon: <Users className="w-4 h-4" /> },
+  { id: 'events', label: '이벤트', group: '소통', icon: <Calendar className="w-4 h-4" /> },
+  { id: 'games', label: 'Game Center', group: '콘텐츠', icon: <Gamepad2 className="w-4 h-4" /> },
+  { id: 'downloads', label: 'Download', group: '콘텐츠', icon: <Download className="w-4 h-4" /> },
+  { id: 'cloud', label: 'Cloud', group: '콘텐츠', icon: <Cloud className="w-4 h-4" /> },
+  { id: 'ai', label: 'AI 도구', group: '도구', icon: <Sparkles className="w-4 h-4" /> },
+  { id: 'shop', label: '포인트 상점', group: '도구', icon: <ShoppingBag className="w-4 h-4" /> },
+  { id: 'links', label: '링크 관리', group: '도구', icon: <ExternalLink className="w-4 h-4" /> },
+  { id: 'portal', label: '개인 포털', group: '도구', icon: <LayoutDashboard className="w-4 h-4" /> },
+  { id: 'profile', label: '내 프로필', group: '계정', icon: <UserIcon className="w-4 h-4" /> },
+  { id: 'admin', label: '관리자', group: '운영', icon: <Shield className="w-4 h-4" /> },
+  { id: 'security', label: '보안 콘솔', group: '운영', icon: <ShieldAlert className="w-4 h-4" /> },
+];
+
+function OnebaseApp() {
+  const initialModule: ModuleId =
+    window.location.pathname === '/security' ? 'security' : 'dashboard';
+  const [active, setActive] = useState<ModuleId>(initialModule);
+  const [user, setUser] = useState<User | null>(null);
+  const [displayName, setDisplayName] = useState('게스트');
+  const [authOpen, setAuthOpen] = useState(false);
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [globalSearch, setGlobalSearch] = useState('');
+  const [showNotif, setShowNotif] = useState(false);
+  const [toast, setToast] = useState('');
+  const [lockdownBanner, setLockdownBanner] = useState<string | null>(null);
+  const [onlineCount, setOnlineCount] = useState(1);
+
+  const [wallet, setWallet] = useState<WalletAccount | null>(null);
+  const [transactions, setTransactions] = useState<PointTx[]>([]);
+  const [games, setGames] = useState<GameEntry[]>([]);
+  const [events, setEvents] = useState<EventEntry[]>([]);
+  const [notices, setNotices] = useState<NoticeItem[]>([]);
+  const [widgets, setWidgets] = useState<DashboardWidgetConfig[]>(DEFAULT_WIDGETS);
+  const [adminToken, setAdminToken] = useState<string | null>(null);
+
+  const notify = (msg: string) => {
+    setToast(msg);
+    setTimeout(() => setToast((cur) => (cur === msg ? '' : cur)), 3800);
+  };
+
+  const refreshGlobal = async () => {
+    const [gRes, eRes, nRes, hRes] = await Promise.all([
+      apiFetch<{ games: GameEntry[] }>('/api/games').catch(() => ({ games: [] })),
+      apiFetch<{ events: EventEntry[] }>('/api/events').catch(() => ({ events: [] })),
+      apiFetch<{ notices: NoticeItem[] }>('/api/notices').catch(() => ({ notices: [] })),
+      apiFetch<{ onlineCount: number; lockdown: boolean }>('/api/health').catch(() => ({ onlineCount: 1, lockdown: false })),
+    ]);
+    setGames(gRes.games);
+    setEvents(eRes.events);
+    setNotices(nRes.notices);
+    setOnlineCount(hRes.onlineCount || 1);
+    setLockdownBanner(hRes.lockdown ? '긴급 보안 잠금이 활성화되어 일부 요청이 제한됩니다.' : null);
+  };
+
+  const refreshWallet = async (uid?: string, name?: string) => {
+    const id = uid || user?.uid;
+    if (!id) return;
+    const res = await apiFetch<{ wallet: WalletAccount; transactions: PointTx[] }>(
+      `/api/wallet/${encodeURIComponent(id)}?name=${encodeURIComponent(name || displayName)}`,
+    ).catch(() => null);
+    if (res) {
+      setWallet(res.wallet);
+      setTransactions(res.transactions);
+    }
+  };
+
+  useEffect(() => {
+    testFirestoreConnection().catch(() => {});
+    refreshGlobal().catch(() => {});
+
+    const unsub = onAuthStateChanged(auth, async (u) => {
+      setUser(u);
+      if (u) {
+        const name = u.displayName || u.email?.split('@')[0] || '멤버';
+        setDisplayName(name);
+        await refreshWallet(u.uid, name);
+        try {
+          const privSnap = await getDoc(doc(db, 'usersPrivate', u.uid));
+          if (privSnap.exists()) {
+            const data = privSnap.data();
+            if (Array.isArray(data.dashboardWidgets) && data.dashboardWidgets.length > 0) {
+              setWidgets(data.dashboardWidgets as DashboardWidgetConfig[]);
+            }
+          } else if (u.email && u.emailVerified) {
+            await setDoc(doc(db, 'usersPrivate', u.uid), {
+              uid: u.uid,
+              email: u.email,
+              dashboardWidgets: DEFAULT_WIDGETS,
+              updatedAt: serverTimestamp(),
+            });
+          }
+        } catch {
+          // ignore if profile not yet created
+        }
+      } else {
+        setDisplayName('게스트');
+        setWallet(null);
+        setTransactions([]);
+        setAdminToken(null);
+      }
+    });
+
+    const protocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
+    const ws = new WebSocket(`${protocol}//${window.location.host}/ws`);
+    ws.onmessage = (ev) => {
+      try {
+        const packet = JSON.parse(ev.data) as { event: string; payload: any };
+        if (packet.event === 'security:lockdown') {
+          setLockdownBanner(packet.payload.lockdown ? `긴급 보안 잠금 활성화: ${packet.payload.reason}` : null);
+        } else if (packet.event === 'notice:published') {
+          setNotices((prev) => [packet.payload as NoticeItem, ...prev]);
+        } else if (packet.event === 'presence:update' && Array.isArray(packet.payload)) {
+          setOnlineCount(Math.max(1, packet.payload.length));
+        }
+      } catch {
+        // ignore
+      }
+    };
+    return () => {
+      unsub();
+      ws.close();
+    };
+  }, []);
+
+  const handleSaveWidgets = async (next: DashboardWidgetConfig[]) => {
+    setWidgets(next);
+    if (user?.uid && user.emailVerified) {
+      await setDoc(
+        doc(db, 'usersPrivate', user.uid),
+        { uid: user.uid, email: user.email || '', dashboardWidgets: next, updatedAt: serverTimestamp() },
+        { merge: true },
+      ).catch(() => {});
+    }
+  };
+
+  const handleCheckIn = async () => {
+    if (!user) {
+      setAuthOpen(true);
+      return;
+    }
+    try {
+      const res = await apiFetch<{ wallet: WalletAccount }>('/api/points/check-in', {
+        method: 'POST',
+        body: JSON.stringify({ uid: user.uid, name: displayName }),
+      });
+      setWallet(res.wallet);
+      await refreshWallet(user.uid, displayName);
+      notify('오늘 출석 보상으로 +50P가 지급되었습니다.');
+    } catch (err) {
+      notify(err instanceof Error ? err.message : '출석 체크 실패');
+    }
+  };
+
+  const handleSearchJump = (e: React.FormEvent) => {
+    e.preventDefault();
+    const q = globalSearch.trim().toLowerCase();
+    if (!q) return;
+    const hit = NAV_ITEMS.find((n) => n.label.toLowerCase().includes(q) || n.id.includes(q));
+    if (hit) {
+      setActive(hit.id);
+      setGlobalSearch('');
+    } else {
+      setActive('launcher');
+    }
+  };
+
+  const userId = user?.uid || 'guest';
+  const navGroups = Array.from(new Set(NAV_ITEMS.map((i) => i.group)));
+
+  return (
+    <div className="min-h-screen bg-[#080C14] text-[#F1F5F9] flex flex-col lg:flex-row">
+      {/* Desktop Sidebar */}
+      <aside className="hidden lg:flex lg:w-[240px] lg:shrink-0 lg:flex-col border-r border-[#172033] bg-[#0B111E] sticky top-0 h-screen">
+        <div className="px-5 h-16 flex items-center border-b border-[#172033]">
+          <button
+            onClick={() => setActive('dashboard')}
+            className="text-lg font-semibold tracking-tight text-white whitespace-nowrap shrink-0"
+          >
+            One.base
+          </button>
+        </div>
+        <nav className="flex-1 overflow-y-auto px-3 py-4 space-y-5">
+          {navGroups.map((group) => (
+            <div key={group} className="space-y-1">
+              <p className="px-3 text-[11px] font-medium text-[#6B7280]">{group}</p>
+              {NAV_ITEMS.filter((i) => i.group === group).map((item) => (
+                <button
+                  key={item.id}
+                  onClick={() => setActive(item.id)}
+                  className={`w-full flex items-center gap-2.5 px-3 py-2 text-sm rounded-lg transition-colors whitespace-nowrap ${
+                    active === item.id
+                      ? 'bg-[#19243A] text-white font-medium'
+                      : 'text-[#9CA3AF] hover:bg-[#131C2E] hover:text-[#E5E7EB]'
+                  }`}
+                >
+                  <span className={active === item.id ? 'text-[#818CF8]' : 'opacity-80'}>{item.icon}</span>
+                  <span>{item.label}</span>
+                </button>
+              ))}
+            </div>
+          ))}
+        </nav>
+      </aside>
+
+      {/* Mobile Drawer */}
+      {mobileMenuOpen && (
+        <div className="fixed inset-0 z-50 lg:hidden flex">
+          <div className="fixed inset-0 bg-black/70" onClick={() => setMobileMenuOpen(false)} />
+          <div className="relative z-10 w-64 bg-[#0B111E] border-r border-[#172033] p-4 flex flex-col h-full overflow-y-auto">
+            <div className="flex items-center justify-between pb-4 border-b border-[#172033]">
+              <span className="text-lg font-semibold text-white">One.base</span>
+              <button onClick={() => setMobileMenuOpen(false)} className="p-1 text-[#9CA3AF]">
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+            <div className="pt-4 space-y-1">
+              {NAV_ITEMS.map((item) => (
+                <button
+                  key={item.id}
+                  onClick={() => {
+                    setActive(item.id);
+                    setMobileMenuOpen(false);
+                  }}
+                  className={`w-full flex items-center gap-2.5 px-3 py-2.5 text-sm rounded-lg ${
+                    active === item.id ? 'bg-[#19243A] text-white' : 'text-[#9CA3AF]'
+                  }`}
+                >
+                  <span className={active === item.id ? 'text-[#818CF8]' : ''}>{item.icon}</span>
+                  <span>{item.label}</span>
+                </button>
+              ))}
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Main Content Shell */}
+      <div className="flex-1 min-w-0 flex flex-col">
+        {/* Top Bar */}
+        <header className="sticky top-0 z-30 h-16 px-4 sm:px-6 border-b border-[#172033] bg-[#080C14]/95 backdrop-blur flex items-center justify-between gap-4">
+          <div className="flex items-center gap-3 min-w-0">
+            <button
+              onClick={() => setMobileMenuOpen(true)}
+              className="lg:hidden p-2 rounded-lg text-[#9CA3AF] hover:text-white"
+              aria-label="메뉴 열기"
+            >
+              <Menu className="w-5 h-5" />
+            </button>
+            <button
+              onClick={() => setActive('dashboard')}
+              className="lg:hidden text-base font-semibold text-white whitespace-nowrap shrink-0"
+            >
+              One.base
+            </button>
+            <form onSubmit={handleSearchJump} className="hidden sm:flex items-center gap-2 px-3 py-1.5 bg-[#0F1623] border border-[#1F2D45] rounded-lg">
+              <Search className="w-3.5 h-3.5 text-[#94A3B8]" />
+              <input
+                value={globalSearch}
+                onChange={(e) => setGlobalSearch(e.target.value)}
+                placeholder="서비스 검색 (예: 게임, AI, 클라우드)"
+                className="bg-transparent text-xs text-white focus:outline-none w-52"
+              />
+            </form>
+          </div>
+
+          <div className="flex items-center gap-3 shrink-0">
+            {user && (
+              <button
+                onClick={() => setActive('shop')}
+                className="hidden sm:inline-flex items-center text-xs text-[#818CF8] tabular-nums whitespace-nowrap shrink-0 hover:text-[#A5B4FC]"
+              >
+                Lv.{wallet?.level ?? 1} · {(wallet?.points ?? 0).toLocaleString()} P
+              </button>
+            )}
+            <div className="relative">
+              <button
+                onClick={() => setShowNotif((v) => !v)}
+                className="p-2 rounded-lg text-[#9CA3AF] hover:text-white hover:bg-[#151E2E]"
+                aria-label="알림"
+              >
+                <Bell className="w-4 h-4" />
+              </button>
+              {showNotif && (
+                <div className="absolute right-0 mt-2 w-72 bg-[#0F1623] border border-[#23324B] rounded-xl p-4 space-y-2 z-50">
+                  <p className="text-xs font-semibold text-white">공지 및 알림</p>
+                  {notices.slice(0, 3).map((n) => (
+                    <div key={n.id} className="text-xs pt-2 border-t border-[#1A263B]">
+                      <p className="text-[#E5E7EB] font-medium">{n.title}</p>
+                      <p className="text-[#94A3B8] line-clamp-2 mt-0.5">{n.body}</p>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+            {user ? (
+              <button
+                onClick={() => setActive('profile')}
+                className="px-3 py-1.5 text-xs font-medium bg-[#151E2E] border border-[#23324B] text-white rounded-lg hover:bg-[#1A263B] whitespace-nowrap shrink-0 max-w-[120px] truncate"
+              >
+                {displayName}
+              </button>
+            ) : (
+              <button
+                onClick={() => setAuthOpen(true)}
+                className="px-3.5 py-2 text-xs font-medium bg-[#F1F5F9] text-[#080C14] rounded-lg hover:bg-white whitespace-nowrap shrink-0"
+              >
+                로그인
+              </button>
+            )}
+          </div>
+        </header>
+
+        {lockdownBanner && (
+          <div className="bg-red-950/70 border-b border-red-800 px-4 sm:px-6 py-2.5 text-xs text-red-200 flex items-center justify-between gap-2">
+            <span>{lockdownBanner}</span>
+            <button onClick={() => setActive('security')} className="underline whitespace-nowrap">
+              보안 콘솔 확인
+            </button>
+          </div>
+        )}
+
+        <main className="flex-1 w-full max-w-[1280px] mx-auto px-4 sm:px-6 py-6 pb-24 lg:pb-10">
+          {active === 'dashboard' && (
+            <DashboardModule
+              userName={displayName}
+              isSignedIn={Boolean(user)}
+              wallet={wallet}
+              games={games}
+              events={events}
+              notices={notices}
+              onlineCount={onlineCount}
+              widgets={widgets}
+              onSaveWidgets={handleSaveWidgets}
+              onCheckIn={handleCheckIn}
+              onNavigate={setActive}
+              onOpenAuth={() => setAuthOpen(true)}
+            />
+          )}
+          {active === 'launcher' && <LauncherModule onNavigate={setActive} />}
+          {active === 'world' && <WorldModule onNavigate={setActive} />}
+          {active === 'chat' && (
+            <ChatModule
+              userId={userId}
+              userName={displayName}
+              isSignedIn={Boolean(user)}
+              isAdmin={Boolean(adminToken)}
+              onOpenAuth={() => setAuthOpen(true)}
+              onNotify={notify}
+            />
+          )}
+          {active === 'community' && (
+            <CommunityModule
+              userId={userId}
+              userName={displayName}
+              isSignedIn={Boolean(user)}
+              isAdmin={Boolean(adminToken)}
+              onOpenAuth={() => setAuthOpen(true)}
+              onNotify={notify}
+            />
+          )}
+          {active === 'games' && (
+            <GamesModule
+              games={games}
+              userId={userId}
+              userName={displayName}
+              isSignedIn={Boolean(user)}
+              onRefresh={refreshGlobal}
+              onOpenAuth={() => setAuthOpen(true)}
+              onNotify={notify}
+            />
+          )}
+          {active === 'downloads' && (
+            <DownloadsModule
+              userId={userId}
+              userName={displayName}
+              isSignedIn={Boolean(user)}
+              isAdmin={Boolean(adminToken)}
+              adminToken={adminToken}
+              onOpenAuth={() => setAuthOpen(true)}
+              onNotify={notify}
+            />
+          )}
+          {active === 'cloud' && (
+            <CloudModule
+              userId={userId}
+              isSignedIn={Boolean(user)}
+              onOpenAuth={() => setAuthOpen(true)}
+              onNotify={notify}
+            />
+          )}
+          {active === 'events' && (
+            <EventsModule
+              events={events}
+              userId={userId}
+              userName={displayName}
+              isSignedIn={Boolean(user)}
+              onRefresh={async () => {
+                await refreshGlobal();
+                await refreshWallet();
+              }}
+              onOpenAuth={() => setAuthOpen(true)}
+              onNotify={notify}
+            />
+          )}
+          {active === 'ai' && <AiModule />}
+          {active === 'shop' && (
+            <ShopPointsModule
+              userId={userId}
+              userName={displayName}
+              isSignedIn={Boolean(user)}
+              wallet={wallet}
+              transactions={transactions}
+              onRefreshWallet={refreshWallet}
+              onCheckIn={handleCheckIn}
+              onOpenAuth={() => setAuthOpen(true)}
+              onNotify={notify}
+            />
+          )}
+          {active === 'links' && (
+            <LinksModule
+              userId={userId}
+              isSignedIn={Boolean(user)}
+              onOpenAuth={() => setAuthOpen(true)}
+              onNotify={notify}
+            />
+          )}
+          {active === 'portal' && (
+            <PortalModule
+              userId={userId}
+              isSignedIn={Boolean(user)}
+              onOpenAuth={() => setAuthOpen(true)}
+              onNotify={notify}
+            />
+          )}
+          {active === 'profile' && (
+            <ProfileModule
+              userId={userId}
+              email={user?.email || ''}
+              userName={displayName}
+              isSignedIn={Boolean(user)}
+              wallet={wallet}
+              onNameChange={setDisplayName}
+              onOpenAuth={() => setAuthOpen(true)}
+              onNotify={notify}
+            />
+          )}
+          {active === 'admin' && (
+            <AdminAuthGate
+              userId={userId}
+              email={user?.email || ''}
+              isSignedIn={Boolean(user)}
+              adminToken={adminToken}
+              onSetAdminToken={setAdminToken}
+              onOpenAuth={() => setAuthOpen(true)}
+              onNotify={notify}
+            >
+              <AdminConsoleView
+                adminToken={adminToken || ''}
+                onNotify={notify}
+                onLogoutAdmin={() => setAdminToken(null)}
+                onRefreshGlobal={refreshGlobal}
+              />
+            </AdminAuthGate>
+          )}
+          {active === 'security' && (
+            <AdminAuthGate
+              userId={userId}
+              email={user?.email || ''}
+              isSignedIn={Boolean(user)}
+              adminToken={adminToken}
+              onSetAdminToken={setAdminToken}
+              onOpenAuth={() => setAuthOpen(true)}
+              onNotify={notify}
+            >
+              <SecurityConsoleView adminToken={adminToken || ''} onNotify={notify} />
+            </AdminAuthGate>
+          )}
+        </main>
+
+        {/* Mobile Bottom Navigation (Android Galaxy S24 optimized) */}
+        <nav className="lg:hidden fixed bottom-0 inset-x-0 z-30 h-16 bg-[#0B111E]/95 backdrop-blur border-t border-[#172033] grid grid-cols-5">
+          {[
+            { id: 'dashboard' as ModuleId, label: '홈', icon: <Home className="w-5 h-5" /> },
+            { id: 'chat' as ModuleId, label: '채팅', icon: <MessageSquare className="w-5 h-5" /> },
+            { id: 'games' as ModuleId, label: '게임', icon: <Gamepad2 className="w-5 h-5" /> },
+            { id: 'ai' as ModuleId, label: 'AI', icon: <Sparkles className="w-5 h-5" /> },
+            { id: 'launcher' as ModuleId, label: '전체', icon: <Grid className="w-5 h-5" /> },
+          ].map((tab) => (
+            <button
+              key={tab.id}
+              onClick={() => setActive(tab.id)}
+              className={`flex flex-col items-center justify-center gap-1 text-[11px] ${
+                active === tab.id ? 'text-[#818CF8]' : 'text-[#94A3B8]'
+              }`}
+            >
+              {tab.icon}
+              <span>{tab.label}</span>
+            </button>
+          ))}
+        </nav>
+      </div>
+
+      <AuthModal open={authOpen} onClose={() => setAuthOpen(false)} onNotify={notify} />
+
+      {toast && (
+        <div className="fixed bottom-20 lg:bottom-6 right-4 z-50 max-w-sm bg-[#151E2E] border border-[#2E4160] text-sm text-white px-4 py-3 rounded-xl shadow-lg">
+          {toast}
+        </div>
+      )}
+    </div>
+  );
+}
+
+export default function App() {
+  return (
+    <AppErrorBoundary>
+      <OnebaseApp />
+    </AppErrorBoundary>
+  );
+}

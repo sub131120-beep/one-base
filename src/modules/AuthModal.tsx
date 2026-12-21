@@ -1,0 +1,165 @@
+import React, { useState } from 'react';
+import {
+  createUserWithEmailAndPassword,
+  sendEmailVerification,
+  sendPasswordResetEmail,
+  signInWithEmailAndPassword,
+  signInWithPopup,
+  updateProfile,
+} from 'firebase/auth';
+import { X } from 'lucide-react';
+import { auth, googleProvider } from '../lib/firebase';
+
+interface AuthModalProps {
+  open: boolean;
+  onClose: () => void;
+  onNotify: (msg: string) => void;
+}
+
+export const AuthModal: React.FC<AuthModalProps> = ({ open, onClose, onNotify }) => {
+  const [mode, setMode] = useState<'login' | 'signup' | 'reset'>('login');
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
+  const [nickname, setNickname] = useState('');
+  const [error, setError] = useState('');
+  const [busy, setBusy] = useState(false);
+
+  if (!open) return null;
+
+  const handleGoogle = async () => {
+    setError('');
+    setBusy(true);
+    try {
+      await signInWithPopup(auth, googleProvider);
+      onNotify('Google 계정으로 로그인되었습니다.');
+      onClose();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Google 로그인에 실패했습니다.');
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setError('');
+    setBusy(true);
+    try {
+      if (mode === 'login') {
+        await signInWithEmailAndPassword(auth, email.trim(), password);
+        onNotify('로그인되었습니다.');
+        onClose();
+      } else if (mode === 'signup') {
+        const cred = await createUserWithEmailAndPassword(auth, email.trim(), password);
+        if (nickname.trim()) {
+          await updateProfile(cred.user, { displayName: nickname.trim() });
+        }
+        await sendEmailVerification(cred.user).catch(() => {});
+        onNotify('회원가입이 완료되었습니다. 이메일 인증 메일을 확인해 주세요.');
+        onClose();
+      } else {
+        await sendPasswordResetEmail(auth, email.trim());
+        onNotify('비밀번호 재설정 메일을 발송했습니다.');
+        setMode('login');
+      }
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : '인증 처리에 실패했습니다.';
+      if (msg.includes('operation-not-allowed')) {
+        setError('Firebase 콘솔에서 이메일/비밀번호 로그인이 활성화되지 않았습니다. 아래 Google 로그인을 이용해 주세요.');
+      } else {
+        setError(msg);
+      }
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  return (
+    <div className="fixed inset-0 z-50 bg-black/75 flex items-center justify-center p-4">
+      <div className="w-full max-w-md bg-[#0F1623] border border-[#23324B] rounded-2xl p-6 space-y-5">
+        <div className="flex items-center justify-between">
+          <div>
+            <h2 className="text-lg font-semibold text-white">One.base 계정</h2>
+            <p className="text-xs text-[#94A3B8] mt-0.5">Everything Starts Here.</p>
+          </div>
+          <button onClick={onClose} className="p-1.5 rounded-lg text-[#94A3B8] hover:text-white">
+            <X className="w-5 h-5" />
+          </button>
+        </div>
+
+        <button
+          onClick={handleGoogle}
+          disabled={busy}
+          className="w-full py-2.5 px-4 text-sm font-medium bg-[#F1F5F9] text-[#080C14] rounded-lg hover:bg-white transition-colors"
+        >
+          Google 계정으로 계속하기
+        </button>
+
+        <div className="flex items-center gap-3 text-xs text-[#6B7280]">
+          <div className="h-px flex-1 bg-[#1F2D45]" />
+          <span>또는 이메일</span>
+          <div className="h-px flex-1 bg-[#1F2D45]" />
+        </div>
+
+        <div className="flex gap-1 bg-[#080C14] p-1 rounded-lg">
+          {[
+            { id: 'login', label: '로그인' },
+            { id: 'signup', label: '회원가입' },
+            { id: 'reset', label: '재설정' },
+          ].map((t) => (
+            <button
+              key={t.id}
+              onClick={() => {
+                setMode(t.id as 'login' | 'signup' | 'reset');
+                setError('');
+              }}
+              className={`flex-1 py-1.5 text-xs font-medium rounded-md ${
+                mode === t.id ? 'bg-[#172033] text-white' : 'text-[#94A3B8]'
+              }`}
+            >
+              {t.label}
+            </button>
+          ))}
+        </div>
+
+        <form onSubmit={handleSubmit} className="space-y-3">
+          {mode === 'signup' && (
+            <input
+              value={nickname}
+              onChange={(e) => setNickname(e.target.value)}
+              placeholder="닉네임"
+              required
+              className="w-full px-3.5 py-2.5 text-sm bg-[#080C14] border border-[#23324B] rounded-lg text-white"
+            />
+          )}
+          <input
+            type="email"
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+            placeholder="이메일 주소"
+            required
+            className="w-full px-3.5 py-2.5 text-sm bg-[#080C14] border border-[#23324B] rounded-lg text-white"
+          />
+          {mode !== 'reset' && (
+            <input
+              type="password"
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              placeholder="비밀번호 (6자 이상)"
+              required
+              className="w-full px-3.5 py-2.5 text-sm bg-[#080C14] border border-[#23324B] rounded-lg text-white"
+            />
+          )}
+          {error && <p className="text-xs text-red-400 leading-relaxed">{error}</p>}
+          <button
+            type="submit"
+            disabled={busy}
+            className="w-full py-2.5 text-sm font-medium bg-[#172033] border border-[#2E4160] text-white rounded-lg hover:bg-[#252B37] transition-colors"
+          >
+            {busy ? '처리 중...' : mode === 'login' ? '이메일로 로그인' : mode === 'signup' ? '계정 생성' : '재설정 메일 발송'}
+          </button>
+        </form>
+      </div>
+    </div>
+  );
+};

@@ -1,0 +1,6 @@
+{
+  "name": "One.base",
+  "description": "Everything Starts Here. 채팅, 게임, 다운로드, 클라우드, 커뮤니티, 이벤트, AI, 포인트 상점, 런처, 포털, 관리자 및 보안 시스템을 통합한 올인원 디지털 플랫폼",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
