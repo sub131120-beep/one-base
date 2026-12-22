@@ -76,7 +76,7 @@ export const ChatAttachmentView: React.FC<ChatAttachmentViewProps> = ({
 
   if (error) {
     return (
-      <div className="mt-1.5 inline-flex items-center gap-2 px-3 py-2 rounded-lg bg-[#0B111E] border border-red-900/50 text-xs text-red-300">
+      <div className="mt-1.5 inline-flex items-center gap-2 px-3 py-2 rounded-lg bg-[#FFFFFF] border border-red-200 text-xs text-red-700">
         <span>{name}</span>
         <span>·</span>
         <span>{error}</span>
@@ -89,12 +89,12 @@ export const ChatAttachmentView: React.FC<ChatAttachmentViewProps> = ({
       <>
         <div className="mt-2 inline-block max-w-full">
           {loading || !url ? (
-            <div className="w-48 h-32 rounded-xl bg-[#0B111E] border border-[#1F2D45] flex items-center justify-center gap-2 text-xs text-[#94A3B8]">
-              <Loader2 className="w-4 h-4 animate-spin text-[#818CF8]" />
+            <div className="w-48 h-32 rounded-xl bg-[#FFFFFF] border border-[#E2E8F0] flex items-center justify-center gap-2 text-xs text-[#475569]">
+              <Loader2 className="w-4 h-4 animate-spin text-[#4F46E5]" />
               이미지 불러오는 중...
             </div>
           ) : (
-            <div className="group relative inline-block rounded-xl overflow-hidden border border-[#23324B] bg-[#080C14]">
+            <div className="group relative inline-block rounded-xl overflow-hidden border border-[#CBD5E1] bg-[#F4F6FA]">
               <button
                 type="button"
                 onClick={() => setLightbox(true)}
@@ -107,12 +107,12 @@ export const ChatAttachmentView: React.FC<ChatAttachmentViewProps> = ({
                   className="max-h-64 max-w-[min(360px,72vw)] object-contain"
                 />
               </button>
-              <div className="flex items-center justify-between gap-2 px-2.5 py-1.5 bg-[#0B111E]/95 border-t border-[#1F2D45] text-[11px] text-[#CBD5E1]">
+              <div className="flex items-center justify-between gap-2 px-2.5 py-1.5 bg-[#FFFFFF]/95 border-t border-[#E2E8F0] text-[11px] text-[#334155]">
                 <span className="truncate max-w-[200px]">{name}</span>
                 <button
                   type="button"
                   onClick={handleDownload}
-                  className="inline-flex items-center gap-1 text-[#818CF8] hover:text-[#A5B4FC] shrink-0"
+                  className="inline-flex items-center gap-1 text-[#4F46E5] hover:text-[#4338CA] shrink-0"
                 >
                   <Download className="w-3 h-3" />
                   저장
@@ -158,9 +158,9 @@ export const ChatAttachmentView: React.FC<ChatAttachmentViewProps> = ({
 
   if (kind === 'voice') {
     return (
-      <div className="mt-2 max-w-sm bg-[#0B111E] border border-[#23324B] rounded-xl p-3 space-y-2">
+      <div className="mt-2 max-w-sm bg-[#FFFFFF] border border-[#CBD5E1] rounded-xl p-3 space-y-2">
         <div className="flex items-center justify-between gap-2 text-xs">
-          <span className="inline-flex items-center gap-1.5 text-[#818CF8] font-medium truncate">
+          <span className="inline-flex items-center gap-1.5 text-[#4F46E5] font-medium truncate">
             <Mic className="w-3.5 h-3.5 shrink-0" />
             음성 메시지
             {durationSec ? ` · ${formatDuration(durationSec)}` : ''}
@@ -168,8 +168,8 @@ export const ChatAttachmentView: React.FC<ChatAttachmentViewProps> = ({
           <span className="text-[#64748B] tabular-nums shrink-0">{formatFileSize(sizeBytes)}</span>
         </div>
         {loading || !url ? (
-          <div className="flex items-center gap-2 text-xs text-[#94A3B8] py-1">
-            <Loader2 className="w-3.5 h-3.5 animate-spin text-[#818CF8]" />
+          <div className="flex items-center gap-2 text-xs text-[#475569] py-1">
+            <Loader2 className="w-3.5 h-3.5 animate-spin text-[#4F46E5]" />
             음성 불러오는 중...
           </div>
         ) : (
@@ -179,7 +179,7 @@ export const ChatAttachmentView: React.FC<ChatAttachmentViewProps> = ({
           <button
             type="button"
             onClick={handleDownload}
-            className="inline-flex items-center gap-1 text-[11px] text-[#94A3B8] hover:text-white"
+            className="inline-flex items-center gap-1 text-[11px] text-[#475569] hover:text-[#0F172A]"
           >
             <Download className="w-3 h-3" />
             음성 저장
@@ -191,10 +191,10 @@ export const ChatAttachmentView: React.FC<ChatAttachmentViewProps> = ({
 
   if (kind === 'video') {
     return (
-      <div className="mt-2 max-w-md bg-[#0B111E] border border-[#23324B] rounded-xl p-3 space-y-2">
+      <div className="mt-2 max-w-md bg-[#FFFFFF] border border-[#CBD5E1] rounded-xl p-3 space-y-2">
         <div className="flex items-center justify-between gap-2 text-xs">
-          <span className="inline-flex items-center gap-1.5 text-[#E2E8F0] truncate">
-            <Video className="w-3.5 h-3.5 text-[#818CF8] shrink-0" />
+          <span className="inline-flex items-center gap-1.5 text-[#0F172A] truncate">
+            <Video className="w-3.5 h-3.5 text-[#4F46E5] shrink-0" />
             <span className="truncate">{name}</span>
           </span>
           <span className="text-[#64748B] tabular-nums shrink-0">{formatFileSize(sizeBytes)}</span>
@@ -206,9 +206,9 @@ export const ChatAttachmentView: React.FC<ChatAttachmentViewProps> = ({
             type="button"
             onClick={fetchUrl}
             disabled={loading}
-            className="w-full inline-flex items-center justify-center gap-2 py-2.5 px-3 rounded-lg bg-[#151E2E] border border-[#23324B] text-xs text-[#E2E8F0] hover:bg-[#1E2B42] disabled:opacity-60"
+            className="w-full inline-flex items-center justify-center gap-2 py-2.5 px-3 rounded-lg bg-[#F8FAFC] border border-[#CBD5E1] text-xs text-[#0F172A] hover:bg-[#E2E8F0] disabled:opacity-60"
           >
-            {loading ? <Loader2 className="w-3.5 h-3.5 animate-spin text-[#818CF8]" /> : <Play className="w-3.5 h-3.5 text-[#818CF8]" />}
+            {loading ? <Loader2 className="w-3.5 h-3.5 animate-spin text-[#4F46E5]" /> : <Play className="w-3.5 h-3.5 text-[#4F46E5]" />}
             {loading ? '동영상 불러오는 중...' : '동영상 불러오기 / 재생'}
           </button>
         )}
@@ -217,7 +217,7 @@ export const ChatAttachmentView: React.FC<ChatAttachmentViewProps> = ({
             type="button"
             onClick={handleDownload}
             disabled={loading}
-            className="inline-flex items-center gap-1 text-[11px] text-[#818CF8] hover:text-[#A5B4FC]"
+            className="inline-flex items-center gap-1 text-[11px] text-[#4F46E5] hover:text-[#4338CA]"
           >
             <Download className="w-3 h-3" />
             다운로드
@@ -228,17 +228,17 @@ export const ChatAttachmentView: React.FC<ChatAttachmentViewProps> = ({
   }
 
   return (
-    <div className="mt-2 inline-flex items-center gap-3 max-w-full bg-[#0B111E] border border-[#23324B] rounded-xl px-3.5 py-2.5">
-      <FileText className="w-5 h-5 text-[#818CF8] shrink-0" />
+    <div className="mt-2 inline-flex items-center gap-3 max-w-full bg-[#FFFFFF] border border-[#CBD5E1] rounded-xl px-3.5 py-2.5">
+      <FileText className="w-5 h-5 text-[#4F46E5] shrink-0" />
       <div className="min-w-0">
-        <p className="text-xs font-medium text-[#F1F5F9] truncate max-w-[200px] sm:max-w-[260px]">{name}</p>
+        <p className="text-xs font-medium text-[#0F172A] truncate max-w-[200px] sm:max-w-[260px]">{name}</p>
         <p className="text-[11px] text-[#64748B] tabular-nums">{formatFileSize(sizeBytes)}</p>
       </div>
       <button
         type="button"
         onClick={handleDownload}
         disabled={loading}
-        className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-[#151E2E] border border-[#23324B] text-xs text-[#818CF8] hover:bg-[#1E2B42] shrink-0 disabled:opacity-60"
+        className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-[#F8FAFC] border border-[#CBD5E1] text-xs text-[#4F46E5] hover:bg-[#E2E8F0] shrink-0 disabled:opacity-60"
       >
         {loading ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Download className="w-3.5 h-3.5" />}
         저장

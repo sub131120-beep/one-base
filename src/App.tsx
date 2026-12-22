@@ -283,13 +283,13 @@ function OnebaseApp() {
   const navGroups = Array.from(new Set(NAV_ITEMS.map((i) => i.group)));
 
   return (
-    <div className="min-h-screen bg-[#080C14] text-[#F1F5F9] flex flex-col lg:flex-row">
+    <div className="min-h-screen bg-[#F4F6FA] text-[#0F172A] flex flex-col lg:flex-row">
       {/* Desktop Sidebar */}
-      <aside className="hidden lg:flex lg:w-[240px] lg:shrink-0 lg:flex-col border-r border-[#172033] bg-[#0B111E] sticky top-0 h-screen">
-        <div className="px-5 h-16 flex items-center border-b border-[#172033]">
+      <aside className="hidden lg:flex lg:w-[240px] lg:shrink-0 lg:flex-col border-r border-[#E2E8F0] bg-[#FFFFFF] sticky top-0 h-screen">
+        <div className="px-5 h-16 flex items-center border-b border-[#E2E8F0]">
           <button
             onClick={() => setActive('dashboard')}
-            className="text-lg font-semibold tracking-tight text-white whitespace-nowrap shrink-0"
+            className="text-lg font-semibold tracking-tight text-[#0F172A] whitespace-nowrap shrink-0"
           >
             One.base
           </button>
@@ -297,18 +297,18 @@ function OnebaseApp() {
         <nav className="flex-1 overflow-y-auto px-3 py-4 space-y-5">
           {navGroups.map((group) => (
             <div key={group} className="space-y-1">
-              <p className="px-3 text-[11px] font-medium text-[#6B7280]">{group}</p>
+              <p className="px-3 text-[11px] font-medium text-[#64748B]">{group}</p>
               {NAV_ITEMS.filter((i) => i.group === group).map((item) => (
                 <button
                   key={item.id}
                   onClick={() => setActive(item.id)}
                   className={`w-full flex items-center gap-2.5 px-3 py-2 text-sm rounded-lg transition-colors whitespace-nowrap ${
                     active === item.id
-                      ? 'bg-[#19243A] text-white font-medium'
-                      : 'text-[#9CA3AF] hover:bg-[#131C2E] hover:text-[#E5E7EB]'
+                      ? 'bg-[#EEF2FF] text-[#4338CA] font-medium'
+                      : 'text-[#475569] hover:bg-[#F1F5F9] hover:text-[#0F172A]'
                   }`}
                 >
-                  <span className={active === item.id ? 'text-[#818CF8]' : 'opacity-80'}>{item.icon}</span>
+                  <span className={active === item.id ? 'text-[#4F46E5]' : 'opacity-80'}>{item.icon}</span>
                   <span>{item.label}</span>
                 </button>
               ))}
@@ -320,11 +320,11 @@ function OnebaseApp() {
       {/* Mobile Drawer */}
       {mobileMenuOpen && (
         <div className="fixed inset-0 z-50 lg:hidden flex">
-          <div className="fixed inset-0 bg-black/70" onClick={() => setMobileMenuOpen(false)} />
-          <div className="relative z-10 w-64 bg-[#0B111E] border-r border-[#172033] p-4 flex flex-col h-full overflow-y-auto">
-            <div className="flex items-center justify-between pb-4 border-b border-[#172033]">
-              <span className="text-lg font-semibold text-white">One.base</span>
-              <button onClick={() => setMobileMenuOpen(false)} className="p-1 text-[#9CA3AF]">
+          <div className="fixed inset-0 bg-slate-900/45 backdrop-blur-[2px]" onClick={() => setMobileMenuOpen(false)} />
+          <div className="relative z-10 w-64 bg-[#FFFFFF] border-r border-[#E2E8F0] p-4 flex flex-col h-full overflow-y-auto">
+            <div className="flex items-center justify-between pb-4 border-b border-[#E2E8F0]">
+              <span className="text-lg font-semibold text-[#0F172A]">One.base</span>
+              <button onClick={() => setMobileMenuOpen(false)} className="p-1 text-[#475569]">
                 <X className="w-5 h-5" />
               </button>
             </div>
@@ -337,10 +337,10 @@ function OnebaseApp() {
                     setMobileMenuOpen(false);
                   }}
                   className={`w-full flex items-center gap-2.5 px-3 py-2.5 text-sm rounded-lg ${
-                    active === item.id ? 'bg-[#19243A] text-white' : 'text-[#9CA3AF]'
+                    active === item.id ? 'bg-[#EEF2FF] text-[#4338CA] font-medium' : 'text-[#475569]'
                   }`}
                 >
-                  <span className={active === item.id ? 'text-[#818CF8]' : ''}>{item.icon}</span>
+                  <span className={active === item.id ? 'text-[#4F46E5]' : ''}>{item.icon}</span>
                   <span>{item.label}</span>
                 </button>
               ))}
@@ -352,28 +352,28 @@ function OnebaseApp() {
       {/* Main Content Shell */}
       <div className="flex-1 min-w-0 flex flex-col">
         {/* Top Bar */}
-        <header className="sticky top-0 z-30 h-16 px-4 sm:px-6 border-b border-[#172033] bg-[#080C14]/95 backdrop-blur flex items-center justify-between gap-4">
+        <header className="sticky top-0 z-30 h-16 px-4 sm:px-6 border-b border-[#E2E8F0] bg-[#FFFFFF]/90 backdrop-blur flex items-center justify-between gap-4">
           <div className="flex items-center gap-3 min-w-0">
             <button
               onClick={() => setMobileMenuOpen(true)}
-              className="lg:hidden p-2 rounded-lg text-[#9CA3AF] hover:text-white"
+              className="lg:hidden p-2 rounded-lg text-[#475569] hover:text-[#0F172A]"
               aria-label="메뉴 열기"
             >
               <Menu className="w-5 h-5" />
             </button>
             <button
               onClick={() => setActive('dashboard')}
-              className="lg:hidden text-base font-semibold text-white whitespace-nowrap shrink-0"
+              className="lg:hidden text-base font-semibold text-[#0F172A] whitespace-nowrap shrink-0"
             >
               One.base
             </button>
-            <form onSubmit={handleSearchJump} className="hidden sm:flex items-center gap-2 px-3 py-1.5 bg-[#0F1623] border border-[#1F2D45] rounded-lg">
-              <Search className="w-3.5 h-3.5 text-[#94A3B8]" />
+            <form onSubmit={handleSearchJump} className="hidden sm:flex items-center gap-2 px-3 py-1.5 bg-[#FFFFFF] border border-[#E2E8F0] rounded-lg">
+              <Search className="w-3.5 h-3.5 text-[#475569]" />
               <input
                 value={globalSearch}
                 onChange={(e) => setGlobalSearch(e.target.value)}
                 placeholder="서비스 검색 (예: 게임, AI, 클라우드)"
-                className="bg-transparent text-xs text-white focus:outline-none w-52"
+                className="bg-transparent text-xs text-[#0F172A] focus:outline-none w-52"
               />
             </form>
           </div>
@@ -382,7 +382,7 @@ function OnebaseApp() {
             {user && (
               <button
                 onClick={() => setActive('shop')}
-                className="hidden sm:inline-flex items-center text-xs text-[#818CF8] tabular-nums whitespace-nowrap shrink-0 hover:text-[#A5B4FC]"
+                className="hidden sm:inline-flex items-center text-xs text-[#4F46E5] tabular-nums whitespace-nowrap shrink-0 hover:text-[#4338CA]"
               >
                 Lv.{wallet?.level ?? 1} · {(wallet?.points ?? 0).toLocaleString()} P
               </button>
@@ -390,18 +390,18 @@ function OnebaseApp() {
             <div className="relative">
               <button
                 onClick={() => setShowNotif((v) => !v)}
-                className="p-2 rounded-lg text-[#9CA3AF] hover:text-white hover:bg-[#151E2E]"
+                className="p-2 rounded-lg text-[#475569] hover:text-[#0F172A] hover:bg-[#F8FAFC]"
                 aria-label="알림"
               >
                 <Bell className="w-4 h-4" />
               </button>
               {showNotif && (
-                <div className="absolute right-0 mt-2 w-72 bg-[#0F1623] border border-[#23324B] rounded-xl p-4 space-y-2 z-50">
-                  <p className="text-xs font-semibold text-white">공지 및 알림</p>
+                <div className="absolute right-0 mt-2 w-72 bg-[#FFFFFF] border border-[#E2E8F0] rounded-xl p-4 space-y-2 z-50 shadow-lg shadow-slate-900/5">
+                  <p className="text-xs font-semibold text-[#0F172A]">공지 및 알림</p>
                   {notices.slice(0, 3).map((n) => (
-                    <div key={n.id} className="text-xs pt-2 border-t border-[#1A263B]">
-                      <p className="text-[#E5E7EB] font-medium">{n.title}</p>
-                      <p className="text-[#94A3B8] line-clamp-2 mt-0.5">{n.body}</p>
+                    <div key={n.id} className="text-xs pt-2 border-t border-[#E9EEF6]">
+                      <p className="text-[#0F172A] font-medium">{n.title}</p>
+                      <p className="text-[#475569] line-clamp-2 mt-0.5">{n.body}</p>
                     </div>
                   ))}
                 </div>
@@ -410,14 +410,14 @@ function OnebaseApp() {
             {user ? (
               <button
                 onClick={() => setActive('profile')}
-                className="px-3 py-1.5 text-xs font-medium bg-[#151E2E] border border-[#23324B] text-white rounded-lg hover:bg-[#1A263B] whitespace-nowrap shrink-0 max-w-[120px] truncate"
+                className="px-3 py-1.5 text-xs font-medium bg-[#F8FAFC] border border-[#CBD5E1] text-[#0F172A] rounded-lg hover:bg-[#E9EEF6] whitespace-nowrap shrink-0 max-w-[120px] truncate"
               >
                 {displayName}
               </button>
             ) : (
               <button
                 onClick={() => setAuthOpen(true)}
-                className="px-3.5 py-2 text-xs font-medium bg-[#F1F5F9] text-[#080C14] rounded-lg hover:bg-white whitespace-nowrap shrink-0"
+                className="px-3.5 py-2 text-xs font-medium bg-[#4F46E5] text-white rounded-lg hover:bg-[#4338CA] whitespace-nowrap shrink-0"
               >
                 로그인
               </button>
@@ -426,7 +426,7 @@ function OnebaseApp() {
         </header>
 
         {lockdownBanner && (
-          <div className="bg-red-950/70 border-b border-red-800 px-4 sm:px-6 py-2.5 text-xs text-red-200 flex items-center justify-between gap-2">
+          <div className="bg-red-50 border-b border-red-200 px-4 sm:px-6 py-2.5 text-xs text-red-700 flex items-center justify-between gap-2">
             <span>{lockdownBanner}</span>
             <button onClick={() => setActive('security')} className="underline whitespace-nowrap">
               보안 콘솔 확인
@@ -593,7 +593,7 @@ function OnebaseApp() {
         </main>
 
         {/* Mobile Bottom Navigation (Android Galaxy S24 optimized) */}
-        <nav className="lg:hidden fixed bottom-0 inset-x-0 z-30 h-16 bg-[#0B111E]/95 backdrop-blur border-t border-[#172033] grid grid-cols-5">
+        <nav className="lg:hidden fixed bottom-0 inset-x-0 z-30 h-16 bg-[#FFFFFF]/95 backdrop-blur border-t border-[#E2E8F0] grid grid-cols-5">
           {[
             { id: 'dashboard' as ModuleId, label: '홈', icon: <Home className="w-5 h-5" /> },
             { id: 'chat' as ModuleId, label: '채팅', icon: <MessageSquare className="w-5 h-5" /> },
@@ -605,7 +605,7 @@ function OnebaseApp() {
               key={tab.id}
               onClick={() => setActive(tab.id)}
               className={`flex flex-col items-center justify-center gap-1 text-[11px] ${
-                active === tab.id ? 'text-[#818CF8]' : 'text-[#94A3B8]'
+                active === tab.id ? 'text-[#4F46E5]' : 'text-[#475569]'
               }`}
             >
               {tab.icon}
@@ -618,7 +618,7 @@ function OnebaseApp() {
       <AuthModal open={authOpen} onClose={() => setAuthOpen(false)} onNotify={notify} />
 
       {toast && (
-        <div className="fixed bottom-20 lg:bottom-6 right-4 z-50 max-w-sm bg-[#151E2E] border border-[#2E4160] text-sm text-white px-4 py-3 rounded-xl shadow-lg">
+        <div className="fixed bottom-20 lg:bottom-6 right-4 z-50 max-w-sm bg-white border border-[#E2E8F0] text-sm text-[#0F172A] px-4 py-3 rounded-xl shadow-lg shadow-slate-900/10">
           {toast}
         </div>
       )}

@@ -201,14 +201,14 @@ export const DownloadsModule: React.FC<DownloadsModuleProps> = ({
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-semibold text-[#F1F5F9]">One.base Download Center</h1>
-          <p className="text-sm text-[#94A3B8] mt-1">
+          <h1 className="text-2xl font-semibold text-[#0F172A]">One.base Download Center</h1>
+          <p className="text-sm text-[#475569] mt-1">
             프로그램, 문서, 웹게임 및 리소스팩을 무료 또는 서버 검증 코드 방식으로 안전하게 공유하세요.
           </p>
         </div>
         <button
           onClick={() => setShowUpload((v) => !v)}
-          className="inline-flex items-center gap-2 px-4 py-2 text-sm font-medium bg-[#6366F1] text-white rounded-lg hover:bg-[#4F46E5] transition-colors"
+          className="inline-flex items-center gap-2 px-4 py-2 text-sm font-medium bg-[#4F46E5] text-white rounded-lg hover:bg-[#4338CA] transition-colors"
         >
           <Plus className="w-4 h-4" />
           파일 업로드
@@ -216,44 +216,44 @@ export const DownloadsModule: React.FC<DownloadsModuleProps> = ({
       </div>
 
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="flex flex-wrap items-center gap-1 bg-[#0F1623] p-1 rounded-lg border border-[#1F2D45]">
+        <div className="flex flex-wrap items-center gap-1 bg-[#FFFFFF] p-1 rounded-lg border border-[#E2E8F0]">
           {['전체', ...categories].map((c) => (
             <button
               key={c}
               onClick={() => setCategory(c)}
               className={`px-3 py-1.5 text-xs font-medium rounded-md whitespace-nowrap ${
-                category === c ? 'bg-[#1E2B42] text-white' : 'text-[#94A3B8] hover:text-white'
+                category === c ? 'bg-[#E2E8F0] text-[#0F172A]' : 'text-[#475569] hover:text-[#0F172A]'
               }`}
             >
               {c}
             </button>
           ))}
         </div>
-        <div className="flex items-center gap-2 px-3 py-1.5 bg-[#0F1623] border border-[#1F2D45] rounded-lg">
-          <Search className="w-3.5 h-3.5 text-[#94A3B8]" />
+        <div className="flex items-center gap-2 px-3 py-1.5 bg-[#FFFFFF] border border-[#E2E8F0] rounded-lg">
+          <Search className="w-3.5 h-3.5 text-[#475569]" />
           <input
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder="자료 검색"
-            className="bg-transparent text-xs text-white focus:outline-none w-40"
+            className="bg-transparent text-xs text-[#0F172A] focus:outline-none w-40"
           />
         </div>
       </div>
 
       {showUpload && (
-        <form onSubmit={handleUpload} className="bg-[#0F1623] border border-[#1F2D45] rounded-xl p-5 space-y-3">
+        <form onSubmit={handleUpload} className="bg-[#FFFFFF] border border-[#E2E8F0] rounded-xl p-5 space-y-3">
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
             <input
               value={upName}
               onChange={(e) => setUpName(e.target.value)}
               placeholder="콘텐츠 이름"
               required
-              className="px-3 py-2 text-sm bg-[#080C14] border border-[#23324B] rounded-lg text-white"
+              className="px-3 py-2 text-sm bg-[#F4F6FA] border border-[#CBD5E1] rounded-lg text-[#0F172A]"
             />
             <select
               value={upCategory}
               onChange={(e) => setUpCategory(e.target.value)}
-              className="px-3 py-2 text-sm bg-[#080C14] border border-[#23324B] rounded-lg text-white"
+              className="px-3 py-2 text-sm bg-[#F4F6FA] border border-[#CBD5E1] rounded-lg text-[#0F172A]"
             >
               {categories.map((c) => (
                 <option key={c} value={c}>
@@ -265,7 +265,7 @@ export const DownloadsModule: React.FC<DownloadsModuleProps> = ({
               value={upVersion}
               onChange={(e) => setUpVersion(e.target.value)}
               placeholder="버전"
-              className="px-3 py-2 text-sm bg-[#080C14] border border-[#23324B] rounded-lg text-white"
+              className="px-3 py-2 text-sm bg-[#F4F6FA] border border-[#CBD5E1] rounded-lg text-[#0F172A]"
             />
           </div>
           <textarea
@@ -274,13 +274,13 @@ export const DownloadsModule: React.FC<DownloadsModuleProps> = ({
             placeholder="설명, 사용 방법, 설치 방법"
             required
             rows={3}
-            className="w-full px-3 py-2 text-sm bg-[#080C14] border border-[#23324B] rounded-lg text-white"
+            className="w-full px-3 py-2 text-sm bg-[#F4F6FA] border border-[#CBD5E1] rounded-lg text-[#0F172A]"
           />
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
             <select
               value={upMode}
               onChange={(e) => setUpMode(e.target.value as 'free' | 'code')}
-              className="px-3 py-2 text-sm bg-[#080C14] border border-[#23324B] rounded-lg text-white"
+              className="px-3 py-2 text-sm bg-[#F4F6FA] border border-[#CBD5E1] rounded-lg text-[#0F172A]"
             >
               <option value="free">무료 다운로드</option>
               <option value="code">다운로드 코드 인증</option>
@@ -291,7 +291,7 @@ export const DownloadsModule: React.FC<DownloadsModuleProps> = ({
                 onChange={(e) => setUpCode(e.target.value)}
                 placeholder="다운로드 코드 (4자 이상)"
                 required
-                className="px-3 py-2 text-sm bg-[#080C14] border border-[#23324B] rounded-lg text-white"
+                className="px-3 py-2 text-sm bg-[#F4F6FA] border border-[#CBD5E1] rounded-lg text-[#0F172A]"
               />
             )}
             <input
@@ -299,14 +299,14 @@ export const DownloadsModule: React.FC<DownloadsModuleProps> = ({
               onChange={(e) => setUpUrl(e.target.value)}
               placeholder="원본 파일 URL (https://...)"
               required
-              className="px-3 py-2 text-sm bg-[#080C14] border border-[#23324B] rounded-lg text-white"
+              className="px-3 py-2 text-sm bg-[#F4F6FA] border border-[#CBD5E1] rounded-lg text-[#0F172A]"
             />
           </div>
           <div className="flex justify-end gap-2">
-            <button type="button" onClick={() => setShowUpload(false)} className="px-4 py-2 text-sm text-[#94A3B8]">
+            <button type="button" onClick={() => setShowUpload(false)} className="px-4 py-2 text-sm text-[#475569]">
               취소
             </button>
-            <button type="submit" className="px-4 py-2 text-sm font-medium bg-[#6366F1] text-white rounded-lg">
+            <button type="submit" className="px-4 py-2 text-sm font-medium bg-[#4F46E5] text-white rounded-lg">
               업로드
             </button>
           </div>
@@ -316,7 +316,7 @@ export const DownloadsModule: React.FC<DownloadsModuleProps> = ({
       <div className="grid grid-cols-1 lg:grid-cols-[1fr_360px] gap-4">
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 content-start">
           {filtered.length === 0 ? (
-            <p className="sm:col-span-2 p-8 text-sm text-[#94A3B8] bg-[#0F1623] border border-[#1F2D45] rounded-xl text-center">
+            <p className="sm:col-span-2 p-8 text-sm text-[#475569] bg-[#FFFFFF] border border-[#E2E8F0] rounded-xl text-center">
               해당 카테고리에 등록된 자료가 없습니다.
             </p>
           ) : (
@@ -324,21 +324,21 @@ export const DownloadsModule: React.FC<DownloadsModuleProps> = ({
               <article
                 key={item.id}
                 onClick={() => setSelected(item)}
-                className={`bg-[#0F1623] border rounded-xl overflow-hidden cursor-pointer transition-colors ${
-                  selected?.id === item.id ? 'border-[#818CF8]' : 'border-[#1F2D45] hover:border-[#364B6E]'
+                className={`bg-[#FFFFFF] border rounded-xl overflow-hidden cursor-pointer transition-colors ${
+                  selected?.id === item.id ? 'border-[#4F46E5]' : 'border-[#E2E8F0] hover:border-[#94A3B8]'
                 }`}
               >
                 <SafeImage src={item.previewImage} alt={item.name} className="w-full h-40 object-cover" />
                 <div className="p-4 space-y-2">
-                  <p className="text-xs text-[#94A3B8] tabular-nums">
+                  <p className="text-xs text-[#475569] tabular-nums">
                     {item.category} · v{item.version} · {item.fileSizeLabel}
                   </p>
-                  <h3 className="text-base font-semibold text-[#F1F5F9] flex items-center gap-1.5">
-                    {item.mode === 'code' && <Lock className="w-3.5 h-3.5 text-[#818CF8] shrink-0" />}
+                  <h3 className="text-base font-semibold text-[#0F172A] flex items-center gap-1.5">
+                    {item.mode === 'code' && <Lock className="w-3.5 h-3.5 text-[#4F46E5] shrink-0" />}
                     <span className="truncate">{item.name}</span>
                   </h3>
-                  <p className="text-xs text-[#94A3B8] line-clamp-2">{item.description}</p>
-                  <div className="flex items-center justify-between pt-2 text-xs text-[#94A3B8] tabular-nums">
+                  <p className="text-xs text-[#475569] line-clamp-2">{item.description}</p>
+                  <div className="flex items-center justify-between pt-2 text-xs text-[#475569] tabular-nums">
                     <span>{item.creatorName}</span>
                     <span>다운로드 {item.downloads} · 좋아요 {item.likes}</span>
                   </div>
@@ -348,23 +348,23 @@ export const DownloadsModule: React.FC<DownloadsModuleProps> = ({
           )}
         </div>
 
-        <aside className="bg-[#0F1623] border border-[#1F2D45] rounded-xl p-5 space-y-4 h-fit">
+        <aside className="bg-[#FFFFFF] border border-[#E2E8F0] rounded-xl p-5 space-y-4 h-fit">
           {selected ? (
             <>
               <div>
-                <p className="text-xs text-[#818CF8]">
+                <p className="text-xs text-[#4F46E5]">
                   {selected.category} · v{selected.version}
                 </p>
-                <h2 className="text-lg font-semibold text-white mt-1">{selected.name}</h2>
-                <p className="text-sm text-[#CBD5E1] mt-2 leading-relaxed">{selected.description}</p>
+                <h2 className="text-lg font-semibold text-[#0F172A] mt-1">{selected.name}</h2>
+                <p className="text-sm text-[#334155] mt-2 leading-relaxed">{selected.description}</p>
                 {selected.installGuide && (
-                  <p className="text-xs text-[#94A3B8] mt-2">설치 안내: {selected.installGuide}</p>
+                  <p className="text-xs text-[#475569] mt-2">설치 안내: {selected.installGuide}</p>
                 )}
               </div>
 
               {selected.mode === 'code' && (
-                <div className="space-y-2 bg-[#080C14] border border-[#23324B] rounded-lg p-3">
-                  <div className="flex items-center gap-1.5 text-xs text-[#818CF8]">
+                <div className="space-y-2 bg-[#F4F6FA] border border-[#CBD5E1] rounded-lg p-3">
+                  <div className="flex items-center gap-1.5 text-xs text-[#4F46E5]">
                     <KeyRound className="w-3.5 h-3.5" />
                     서버 검증 다운로드 코드가 필요합니다.
                   </div>
@@ -372,7 +372,7 @@ export const DownloadsModule: React.FC<DownloadsModuleProps> = ({
                     value={codeInput}
                     onChange={(e) => setCodeInput(e.target.value)}
                     placeholder="다운로드 코드 입력 (예: BASE2026)"
-                    className="w-full px-3 py-2 text-xs bg-[#0F1623] border border-[#23324B] rounded-lg text-white"
+                    className="w-full px-3 py-2 text-xs bg-[#FFFFFF] border border-[#CBD5E1] rounded-lg text-[#0F172A]"
                   />
                 </div>
               )}
@@ -380,21 +380,21 @@ export const DownloadsModule: React.FC<DownloadsModuleProps> = ({
               <div className="flex items-center gap-2">
                 <button
                   onClick={() => handleDownload(selected)}
-                  className="flex-1 inline-flex items-center justify-center gap-2 px-4 py-2.5 text-sm font-medium bg-[#6366F1] text-white rounded-lg hover:bg-[#4F46E5]"
+                  className="flex-1 inline-flex items-center justify-center gap-2 px-4 py-2.5 text-sm font-medium bg-[#4F46E5] text-white rounded-lg hover:bg-[#4338CA]"
                 >
                   <Download className="w-4 h-4" />
                   {selected.mode === 'code' ? '코드 확인 후 다운로드' : '무료 다운로드'}
                 </button>
                 <button
                   onClick={() => handleLike(selected)}
-                  className="p-2.5 rounded-lg bg-[#172033] text-[#CBD5E1] hover:text-[#818CF8]"
+                  className="p-2.5 rounded-lg bg-[#EEF2F7] text-[#334155] hover:text-[#4F46E5]"
                   title="좋아요"
                 >
                   <Heart className="w-4 h-4" />
                 </button>
                 <button
                   onClick={() => handleReport(selected.id)}
-                  className="p-2.5 rounded-lg bg-[#172033] text-[#CBD5E1] hover:text-amber-400"
+                  className="p-2.5 rounded-lg bg-[#EEF2F7] text-[#334155] hover:text-amber-700"
                   title="신고"
                 >
                   <Flag className="w-4 h-4" />
@@ -402,7 +402,7 @@ export const DownloadsModule: React.FC<DownloadsModuleProps> = ({
                 {isAdmin && (
                   <button
                     onClick={() => handleDeleteDownload(selected.id)}
-                    className="p-2.5 rounded-lg bg-red-950/60 text-red-300 hover:bg-red-900/70"
+                    className="p-2.5 rounded-lg bg-red-50 text-red-700 hover:bg-red-100"
                     title="관리자 삭제"
                   >
                     <Trash2 className="w-4 h-4" />
@@ -411,31 +411,31 @@ export const DownloadsModule: React.FC<DownloadsModuleProps> = ({
               </div>
 
               {(selected.creatorId === userId || isAdmin) && (
-                <div className="pt-3 border-t border-[#1F2D45] flex gap-2">
+                <div className="pt-3 border-t border-[#E2E8F0] flex gap-2">
                   <input
                     value={newCode}
                     onChange={(e) => setNewCode(e.target.value)}
                     placeholder="새 다운로드 코드 설정"
-                    className="flex-1 min-w-0 px-3 py-1.5 text-xs bg-[#080C14] border border-[#23324B] rounded-lg text-white"
+                    className="flex-1 min-w-0 px-3 py-1.5 text-xs bg-[#F4F6FA] border border-[#CBD5E1] rounded-lg text-[#0F172A]"
                   />
                   <button
                     onClick={() => handleUpdateCode(selected.id)}
-                    className="px-3 py-1.5 text-xs bg-[#172033] text-white rounded-lg shrink-0"
+                    className="px-3 py-1.5 text-xs bg-[#EEF2F7] text-[#0F172A] rounded-lg shrink-0"
                   >
                     변경
                   </button>
                 </div>
               )}
 
-              <div className="pt-3 border-t border-[#1F2D45] space-y-2.5">
-                <p className="text-xs font-medium text-[#94A3B8]">
+              <div className="pt-3 border-t border-[#E2E8F0] space-y-2.5">
+                <p className="text-xs font-medium text-[#475569]">
                   댓글 ({(comments[selected.id] || []).length})
                 </p>
                 <div className="space-y-2 max-h-40 overflow-y-auto">
                   {(comments[selected.id] || []).map((c) => (
-                    <div key={c.id} className="bg-[#080C14] rounded-lg p-2.5">
-                      <p className="text-xs font-medium text-[#F1F5F9]">{c.author}</p>
-                      <p className="text-xs text-[#94A3B8] mt-0.5">{c.text}</p>
+                    <div key={c.id} className="bg-[#F4F6FA] rounded-lg p-2.5">
+                      <p className="text-xs font-medium text-[#0F172A]">{c.author}</p>
+                      <p className="text-xs text-[#475569] mt-0.5">{c.text}</p>
                     </div>
                   ))}
                 </div>
@@ -444,16 +444,16 @@ export const DownloadsModule: React.FC<DownloadsModuleProps> = ({
                     value={commentDraft}
                     onChange={(e) => setCommentDraft(e.target.value)}
                     placeholder="댓글 작성"
-                    className="flex-1 min-w-0 px-3 py-1.5 text-xs bg-[#080C14] border border-[#23324B] rounded-lg text-white"
+                    className="flex-1 min-w-0 px-3 py-1.5 text-xs bg-[#F4F6FA] border border-[#CBD5E1] rounded-lg text-[#0F172A]"
                   />
-                  <button type="submit" className="px-3 py-1.5 text-xs bg-[#6366F1] text-white rounded-lg">
+                  <button type="submit" className="px-3 py-1.5 text-xs bg-[#4F46E5] text-white rounded-lg">
                     등록
                   </button>
                 </form>
               </div>
             </>
           ) : (
-            <p className="text-sm text-[#94A3B8]">콘텐츠를 선택하면 상세 정보와 다운로드 옵션이 표시됩니다.</p>
+            <p className="text-sm text-[#475569]">콘텐츠를 선택하면 상세 정보와 다운로드 옵션이 표시됩니다.</p>
           )}
         </aside>
       </div>

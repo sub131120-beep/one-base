@@ -44,26 +44,26 @@ export const LauncherModule: React.FC<{ onNavigate: (m: ModuleId) => void }> = (
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-semibold text-[#F1F5F9]">One.base Launcher</h1>
-          <p className="text-sm text-[#94A3B8] mt-1">모든 서비스와 도구를 검색하고 즉시 실행하세요.</p>
+          <h1 className="text-2xl font-semibold text-[#0F172A]">One.base Launcher</h1>
+          <p className="text-sm text-[#475569] mt-1">모든 서비스와 도구를 검색하고 즉시 실행하세요.</p>
         </div>
-        <div className="flex items-center gap-2 px-3 py-2 bg-[#0F1623] border border-[#1F2D45] rounded-lg">
-          <Search className="w-4 h-4 text-[#94A3B8]" />
+        <div className="flex items-center gap-2 px-3 py-2 bg-[#FFFFFF] border border-[#E2E8F0] rounded-lg">
+          <Search className="w-4 h-4 text-[#475569]" />
           <input
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder="서비스 검색"
-            className="bg-transparent text-sm text-white focus:outline-none w-48"
+            className="bg-transparent text-sm text-[#0F172A] focus:outline-none w-48"
           />
         </div>
       </div>
 
-      <div className="flex flex-wrap gap-1 bg-[#0F1623] p-1 rounded-lg border border-[#1F2D45]">
+      <div className="flex flex-wrap gap-1 bg-[#FFFFFF] p-1 rounded-lg border border-[#E2E8F0]">
         {cats.map((c) => (
           <button
             key={c}
             onClick={() => setCat(c)}
-            className={`px-3 py-1.5 text-xs rounded-md ${cat === c ? 'bg-[#1E2B42] text-white' : 'text-[#94A3B8] hover:text-white'}`}
+            className={`px-3 py-1.5 text-xs rounded-md ${cat === c ? 'bg-[#E2E8F0] text-[#0F172A]' : 'text-[#475569] hover:text-[#0F172A]'}`}
           >
             {c}
           </button>
@@ -74,23 +74,23 @@ export const LauncherModule: React.FC<{ onNavigate: (m: ModuleId) => void }> = (
         {filtered.map((s) => {
           const isFav = favs.includes(s.id);
           return (
-            <div key={s.id} className="bg-[#0F1623] border border-[#1F2D45] rounded-xl p-5 flex flex-col justify-between gap-4">
+            <div key={s.id} className="bg-[#FFFFFF] border border-[#E2E8F0] rounded-xl p-5 flex flex-col justify-between gap-4">
               <div>
                 <div className="flex items-center justify-between">
-                  <span className="text-xs text-[#94A3B8]">{s.cat}</span>
+                  <span className="text-xs text-[#475569]">{s.cat}</span>
                   <button
                     onClick={() => setFavs((prev) => (prev.includes(s.id) ? prev.filter((x) => x !== s.id) : [...prev, s.id]))}
-                    className={isFav ? 'text-[#818CF8]' : 'text-[#555D6B] hover:text-white'}
+                    className={isFav ? 'text-[#4F46E5]' : 'text-[#64748B] hover:text-[#0F172A]'}
                   >
                     <Star className="w-4 h-4" />
                   </button>
                 </div>
-                <h2 className="text-base font-semibold text-white mt-1">{s.name}</h2>
-                <p className="text-xs text-[#9CA3AF] mt-1">{s.desc}</p>
+                <h2 className="text-base font-semibold text-[#0F172A] mt-1">{s.name}</h2>
+                <p className="text-xs text-[#475569] mt-1">{s.desc}</p>
               </div>
               <button
                 onClick={() => onNavigate(s.id)}
-                className="inline-flex items-center gap-1.5 text-xs font-medium text-[#818CF8] hover:text-[#A5B4FC]"
+                className="inline-flex items-center gap-1.5 text-xs font-medium text-[#4F46E5] hover:text-[#4338CA]"
               >
                 실행
                 <ArrowRight className="w-3.5 h-3.5" />
@@ -178,23 +178,23 @@ export const PortalModule: React.FC<{
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-semibold text-[#F1F5F9]">One.base Portal</h1>
-        <p className="text-sm text-[#94A3B8] mt-1">원하는 블록과 테마로 나만의 시작 페이지를 제작하고 공유하세요.</p>
+        <h1 className="text-2xl font-semibold text-[#0F172A]">One.base Portal</h1>
+        <p className="text-sm text-[#475569] mt-1">원하는 블록과 테마로 나만의 시작 페이지를 제작하고 공유하세요.</p>
       </div>
 
-      <form onSubmit={handleSave} className="bg-[#0F1623] border border-[#1F2D45] rounded-xl p-5 space-y-4">
+      <form onSubmit={handleSave} className="bg-[#FFFFFF] border border-[#E2E8F0] rounded-xl p-5 space-y-4">
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
           <input
             value={name}
             onChange={(e) => setName(e.target.value)}
             placeholder="포털 이름"
             required
-            className="px-3 py-2 text-sm bg-[#080C14] border border-[#23324B] rounded-lg text-white"
+            className="px-3 py-2 text-sm bg-[#F4F6FA] border border-[#CBD5E1] rounded-lg text-[#0F172A]"
           />
           <select
             value={theme}
             onChange={(e) => setTheme(e.target.value as PortalRow['theme'])}
-            className="px-3 py-2 text-sm bg-[#080C14] border border-[#23324B] rounded-lg text-white"
+            className="px-3 py-2 text-sm bg-[#F4F6FA] border border-[#CBD5E1] rounded-lg text-[#0F172A]"
           >
             <option value="obsidian">옵시디언 테마</option>
             <option value="slate">슬레이트 테마</option>
@@ -203,7 +203,7 @@ export const PortalModule: React.FC<{
           <select
             value={visibility}
             onChange={(e) => setVisibility(e.target.value as PortalRow['visibility'])}
-            className="px-3 py-2 text-sm bg-[#080C14] border border-[#23324B] rounded-lg text-white"
+            className="px-3 py-2 text-sm bg-[#F4F6FA] border border-[#CBD5E1] rounded-lg text-[#0F172A]"
           >
             <option value="public">공개</option>
             <option value="private">비공개</option>
@@ -213,22 +213,22 @@ export const PortalModule: React.FC<{
           value={desc}
           onChange={(e) => setDesc(e.target.value)}
           placeholder="포털 소개"
-          className="w-full px-3 py-2 text-sm bg-[#080C14] border border-[#23324B] rounded-lg text-white"
+          className="w-full px-3 py-2 text-sm bg-[#F4F6FA] border border-[#CBD5E1] rounded-lg text-[#0F172A]"
         />
 
-        <div className="border-t border-[#1F2D45] pt-3 space-y-2">
-          <p className="text-xs text-[#CBD5E1]">구성 블록 ({blocks.length})</p>
+        <div className="border-t border-[#E2E8F0] pt-3 space-y-2">
+          <p className="text-xs text-[#334155]">구성 블록 ({blocks.length})</p>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
             {blocks.map((b) => (
-              <div key={b.id} className="bg-[#0B111E] border border-[#1F2D45] rounded-lg p-3 flex justify-between gap-2">
+              <div key={b.id} className="bg-[#FFFFFF] border border-[#E2E8F0] rounded-lg p-3 flex justify-between gap-2">
                 <div className="min-w-0">
-                  <p className="text-xs font-medium text-white truncate">{b.title}</p>
-                  <p className="text-xs text-[#94A3B8] truncate">{b.body}</p>
+                  <p className="text-xs font-medium text-[#0F172A] truncate">{b.title}</p>
+                  <p className="text-xs text-[#475569] truncate">{b.body}</p>
                 </div>
                 <button
                   type="button"
                   onClick={() => setBlocks((prev) => prev.filter((x) => x.id !== b.id))}
-                  className="text-[#6B7280] hover:text-red-400"
+                  className="text-[#64748B] hover:text-red-700"
                 >
                   <Trash2 className="w-3.5 h-3.5" />
                 </button>
@@ -240,13 +240,13 @@ export const PortalModule: React.FC<{
               value={blockTitle}
               onChange={(e) => setBlockTitle(e.target.value)}
               placeholder="새 블록 제목"
-              className="px-3 py-1.5 text-xs bg-[#080C14] border border-[#23324B] rounded-lg text-white"
+              className="px-3 py-1.5 text-xs bg-[#F4F6FA] border border-[#CBD5E1] rounded-lg text-[#0F172A]"
             />
             <input
               value={blockBody}
               onChange={(e) => setBlockBody(e.target.value)}
               placeholder="블록 내용"
-              className="flex-1 px-3 py-1.5 text-xs bg-[#080C14] border border-[#23324B] rounded-lg text-white"
+              className="flex-1 px-3 py-1.5 text-xs bg-[#F4F6FA] border border-[#CBD5E1] rounded-lg text-[#0F172A]"
             />
             <button
               type="button"
@@ -259,7 +259,7 @@ export const PortalModule: React.FC<{
                 setBlockTitle('');
                 setBlockBody('');
               }}
-              className="inline-flex items-center justify-center gap-1 px-3 py-1.5 text-xs bg-[#172033] text-white rounded-lg"
+              className="inline-flex items-center justify-center gap-1 px-3 py-1.5 text-xs bg-[#EEF2F7] text-[#0F172A] rounded-lg"
             >
               <Plus className="w-3.5 h-3.5" />
               블록 추가
@@ -268,7 +268,7 @@ export const PortalModule: React.FC<{
         </div>
 
         <div className="flex justify-end">
-          <button type="submit" className="px-4 py-2 text-sm font-medium bg-[#F1F5F9] text-[#080C14] rounded-lg">
+          <button type="submit" className="px-4 py-2 text-sm font-medium bg-[#4F46E5] text-white rounded-lg">
             포털 저장 및 발행
           </button>
         </div>
@@ -276,27 +276,27 @@ export const PortalModule: React.FC<{
 
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
         {portals.map((p) => (
-          <article key={p.id} className="bg-[#0F1623] border border-[#1F2D45] rounded-xl p-5 space-y-3">
+          <article key={p.id} className="bg-[#FFFFFF] border border-[#E2E8F0] rounded-xl p-5 space-y-3">
             <div className="flex items-start justify-between">
               <div>
-                <p className="text-xs text-[#818CF8] inline-flex items-center gap-1">
+                <p className="text-xs text-[#4F46E5] inline-flex items-center gap-1">
                   <Globe className="w-3 h-3" />
                   {p.theme} · {p.visibility}
                 </p>
-                <h3 className="text-base font-semibold text-white mt-0.5">{p.name}</h3>
+                <h3 className="text-base font-semibold text-[#0F172A] mt-0.5">{p.name}</h3>
               </div>
               {p.ownerId === userId && (
-                <button onClick={() => handleDelete(p.id)} className="text-[#6B7280] hover:text-red-400">
+                <button onClick={() => handleDelete(p.id)} className="text-[#64748B] hover:text-red-700">
                   <Trash2 className="w-4 h-4" />
                 </button>
               )}
             </div>
-            {p.description && <p className="text-xs text-[#9CA3AF]">{p.description}</p>}
+            {p.description && <p className="text-xs text-[#475569]">{p.description}</p>}
             <div className="grid grid-cols-2 gap-2">
               {p.blocks.map((b) => (
-                <div key={b.id} className="bg-[#0B111E] rounded-lg p-2.5">
-                  <p className="text-xs font-medium text-[#E5E7EB] truncate">{b.title}</p>
-                  <p className="text-[11px] text-[#94A3B8] line-clamp-2">{b.body}</p>
+                <div key={b.id} className="bg-[#FFFFFF] rounded-lg p-2.5">
+                  <p className="text-xs font-medium text-[#0F172A] truncate">{b.title}</p>
+                  <p className="text-[11px] text-[#475569] line-clamp-2">{b.body}</p>
                 </div>
               ))}
             </div>

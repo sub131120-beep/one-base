@@ -6,13 +6,13 @@
   --font-sans: "Plus Jakarta Sans", "Noto Sans KR", -apple-system, BlinkMacSystemFont, sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
 
-  --color-obsidian: #080C14;
-  --color-charcoal: #0F1623;
-  --color-graphite: #151E2E;
-  --color-elevated: #1C283D;
-  --color-hairline: #23324B;
-  --color-accent: #818CF8;
-  --color-accent-strong: #6366F1;
+  --color-obsidian: #F4F6FA;
+  --color-charcoal: #FFFFFF;
+  --color-graphite: #F8FAFC;
+  --color-elevated: #EEF2F7;
+  --color-hairline: #E2E8F0;
+  --color-accent: #4F46E5;
+  --color-accent-strong: #4338CA;
 }
 
 @layer base {
@@ -21,8 +21,8 @@
   #root {
     min-height: 100%;
     font-family: var(--font-sans);
-    background-color: #080C14;
-    color: #F1F5F9;
+    background-color: #F4F6FA;
+    color: #0F172A;
   }
 
   .tabular-nums {
@@ -30,7 +30,7 @@
   }
 }
 
-/* Crisp midnight slate scrollbar */
+/* Crisp daylight slate scrollbar */
 ::-webkit-scrollbar {
   width: 6px;
   height: 6px;
@@ -39,11 +39,11 @@
   background: transparent;
 }
 ::-webkit-scrollbar-thumb {
-  background: #23324B;
+  background: #CBD5E1;
   border-radius: 3px;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: #364B6E;
+  background: #94A3B8;
 }
 
 @media (prefers-reduced-motion: reduce) {

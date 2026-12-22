@@ -79,15 +79,15 @@ export const ShopPointsModule: React.FC<ShopPointsModuleProps> = ({
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-semibold text-[#F1F5F9]">One.base Point Shop</h1>
-          <p className="text-sm text-[#94A3B8] mt-1">
+          <h1 className="text-2xl font-semibold text-[#0F172A]">One.base Point Shop</h1>
+          <p className="text-sm text-[#475569] mt-1">
             현금 가치가 없는 플랫폼 내 가상 포인트로 디지털 테마, 배지, 칭호, 위젯을 안전하게 거래합니다.
           </p>
         </div>
         <button
           onClick={() => (isSignedIn ? onCheckIn() : onOpenAuth())}
           disabled={checkedIn}
-          className="inline-flex items-center gap-2 px-4 py-2 text-sm font-medium bg-[#F1F5F9] text-[#080C14] rounded-lg hover:bg-white disabled:opacity-40"
+          className="inline-flex items-center gap-2 px-4 py-2 text-sm font-medium bg-[#4F46E5] text-white rounded-lg hover:bg-[#4338CA] disabled:opacity-40"
         >
           <UserCheck className="w-4 h-4" />
           {checkedIn ? '오늘 출석 완료' : '출석 체크 +50P'}
@@ -95,34 +95,34 @@ export const ShopPointsModule: React.FC<ShopPointsModuleProps> = ({
       </div>
 
       {/* Wallet KPI strip */}
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 bg-[#0F1623] border border-[#1F2D45] rounded-xl p-5">
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 bg-[#FFFFFF] border border-[#E2E8F0] rounded-xl p-5">
         <div>
-          <p className="text-xs text-[#94A3B8]">보유 포인트</p>
-          <p className="text-2xl font-semibold tabular-nums text-[#818CF8] mt-1">
+          <p className="text-xs text-[#475569]">보유 포인트</p>
+          <p className="text-2xl font-semibold tabular-nums text-[#4F46E5] mt-1">
             {(wallet?.points ?? 0).toLocaleString()} P
           </p>
         </div>
         <div>
-          <p className="text-xs text-[#94A3B8]">레벨 및 경험치</p>
-          <p className="text-2xl font-semibold tabular-nums text-white mt-1">
+          <p className="text-xs text-[#475569]">레벨 및 경험치</p>
+          <p className="text-2xl font-semibold tabular-nums text-[#0F172A] mt-1">
             Lv. {wallet?.level ?? 1} · {wallet?.xp ?? 0} XP
           </p>
         </div>
         <div>
-          <p className="text-xs text-[#94A3B8]">보유 디지털 아이템</p>
-          <p className="text-2xl font-semibold tabular-nums text-white mt-1">
+          <p className="text-xs text-[#475569]">보유 디지털 아이템</p>
+          <p className="text-2xl font-semibold tabular-nums text-[#0F172A] mt-1">
             {wallet?.inventory.length ?? 0}개
           </p>
         </div>
       </div>
 
-      <div className="flex flex-wrap gap-1 bg-[#0F1623] p-1 rounded-lg border border-[#1F2D45] w-fit">
+      <div className="flex flex-wrap gap-1 bg-[#FFFFFF] p-1 rounded-lg border border-[#E2E8F0] w-fit">
         {['전체', '테마', '배지', '칭호', '위젯'].map((c) => (
           <button
             key={c}
             onClick={() => setCategory(c)}
             className={`px-3 py-1.5 text-xs font-medium rounded-md ${
-              category === c ? 'bg-[#1E2B42] text-white' : 'text-[#94A3B8] hover:text-white'
+              category === c ? 'bg-[#E2E8F0] text-[#0F172A]' : 'text-[#475569] hover:text-[#0F172A]'
             }`}
           >
             {c}
@@ -134,20 +134,20 @@ export const ShopPointsModule: React.FC<ShopPointsModuleProps> = ({
         {filtered.map((item) => {
           const owned = wallet?.inventory.includes(item.id);
           return (
-            <article key={item.id} className="bg-[#0F1623] border border-[#1F2D45] rounded-xl overflow-hidden flex flex-col">
-              <div className={`h-28 bg-gradient-to-br ${item.previewStyle} flex items-center justify-center border-b border-[#1F2D45]`}>
-                <Award className="w-8 h-8 text-[#818CF8] opacity-85" />
+            <article key={item.id} className="bg-[#FFFFFF] border border-[#E2E8F0] rounded-xl overflow-hidden flex flex-col">
+              <div className={`h-28 bg-gradient-to-br ${item.previewStyle} flex items-center justify-center border-b border-[#E2E8F0]`}>
+                <Award className="w-8 h-8 text-[#4F46E5] opacity-85" />
               </div>
               <div className="p-4 flex-1 flex flex-col justify-between gap-4">
                 <div>
-                  <p className="text-xs text-[#94A3B8] tabular-nums">
+                  <p className="text-xs text-[#475569] tabular-nums">
                     {item.category} · 재고 {item.stock}
                   </p>
-                  <h3 className="text-sm font-semibold text-white mt-1">{item.name}</h3>
-                  <p className="text-xs text-[#9CA3AF] mt-1 leading-relaxed">{item.description}</p>
+                  <h3 className="text-sm font-semibold text-[#0F172A] mt-1">{item.name}</h3>
+                  <p className="text-xs text-[#475569] mt-1 leading-relaxed">{item.description}</p>
                 </div>
                 <div className="space-y-2">
-                  <p className="text-sm font-semibold text-[#818CF8] tabular-nums">
+                  <p className="text-sm font-semibold text-[#4F46E5] tabular-nums">
                     {item.price.toLocaleString()} P
                   </p>
                   <button
@@ -155,8 +155,8 @@ export const ShopPointsModule: React.FC<ShopPointsModuleProps> = ({
                     disabled={owned || item.stock <= 0 || buyingId === item.id}
                     className={`w-full inline-flex items-center justify-center gap-1.5 py-2 text-xs font-medium rounded-lg transition-colors ${
                       owned
-                        ? 'bg-[#172033] text-[#94A3B8]'
-                        : 'bg-[#F1F5F9] text-[#080C14] hover:bg-white disabled:opacity-40'
+                        ? 'bg-[#EEF2F7] text-[#475569]'
+                        : 'bg-[#4F46E5] text-white hover:bg-[#4338CA] disabled:opacity-40'
                     }`}
                   >
                     {owned ? (
@@ -179,23 +179,23 @@ export const ShopPointsModule: React.FC<ShopPointsModuleProps> = ({
       </div>
 
       {/* Transaction History */}
-      <section className="bg-[#0F1623] border border-[#1F2D45] rounded-xl overflow-hidden">
-        <div className="px-5 py-3.5 border-b border-[#1F2D45]">
-          <h2 className="text-sm font-semibold text-white">포인트 거래 내역</h2>
+      <section className="bg-[#FFFFFF] border border-[#E2E8F0] rounded-xl overflow-hidden">
+        <div className="px-5 py-3.5 border-b border-[#E2E8F0]">
+          <h2 className="text-sm font-semibold text-[#0F172A]">포인트 거래 내역</h2>
         </div>
         {transactions.length === 0 ? (
-          <p className="p-6 text-sm text-[#94A3B8]">아직 기록된 포인트 내역이 없습니다.</p>
+          <p className="p-6 text-sm text-[#475569]">아직 기록된 포인트 내역이 없습니다.</p>
         ) : (
-          <div className="divide-y divide-[#1A263B]">
+          <div className="divide-y divide-[#E9EEF6]">
             {transactions.slice(0, 12).map((tx) => (
               <div key={tx.id} className="px-5 py-3 flex items-center justify-between gap-4 text-sm">
                 <div>
-                  <p className="text-[#E5E7EB]">{tx.reason}</p>
-                  <p className="text-xs text-[#6B7280] tabular-nums">{formatKoreanDate(tx.createdAt)}</p>
+                  <p className="text-[#0F172A]">{tx.reason}</p>
+                  <p className="text-xs text-[#64748B] tabular-nums">{formatKoreanDate(tx.createdAt)}</p>
                 </div>
                 <span
                   className={`font-medium tabular-nums whitespace-nowrap ${
-                    tx.amount >= 0 ? 'text-[#818CF8]' : 'text-[#9CA3AF]'
+                    tx.amount >= 0 ? 'text-[#4F46E5]' : 'text-[#475569]'
                   }`}
                 >
                   {tx.amount >= 0 ? `+${tx.amount}` : tx.amount} P

@@ -115,33 +115,33 @@ export const LinksModule: React.FC<LinksModuleProps> = ({ userId, isSignedIn, on
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-semibold text-[#F1F5F9]">One.base Links</h1>
-        <p className="text-sm text-[#94A3B8] mt-1">
+        <h1 className="text-2xl font-semibold text-[#0F172A]">One.base Links</h1>
+        <p className="text-sm text-[#475569] mt-1">
           외부 링크 등록과 수정은 항상 무료이며, 서버에서 URL 형식과 위험 주소를 자동 검증합니다.
         </p>
       </div>
 
-      <form onSubmit={handleAdd} className="bg-[#0F1623] border border-[#1F2D45] rounded-xl p-5 space-y-3">
+      <form onSubmit={handleAdd} className="bg-[#FFFFFF] border border-[#E2E8F0] rounded-xl p-5 space-y-3">
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
           <input
             value={title}
             onChange={(e) => setTitle(e.target.value)}
             placeholder="링크 제목"
             required
-            className="px-3 py-2 text-sm bg-[#080C14] border border-[#23324B] rounded-lg text-white"
+            className="px-3 py-2 text-sm bg-[#F4F6FA] border border-[#CBD5E1] rounded-lg text-[#0F172A]"
           />
           <input
             value={url}
             onChange={(e) => setUrl(e.target.value)}
             placeholder="https://example.com"
             required
-            className="px-3 py-2 text-sm bg-[#080C14] border border-[#23324B] rounded-lg text-white"
+            className="px-3 py-2 text-sm bg-[#F4F6FA] border border-[#CBD5E1] rounded-lg text-[#0F172A]"
           />
           <input
             value={category}
             onChange={(e) => setCategory(e.target.value)}
             placeholder="카테고리"
-            className="px-3 py-2 text-sm bg-[#080C14] border border-[#23324B] rounded-lg text-white"
+            className="px-3 py-2 text-sm bg-[#F4F6FA] border border-[#CBD5E1] rounded-lg text-[#0F172A]"
           />
         </div>
         <div className="flex flex-col sm:flex-row gap-3">
@@ -149,11 +149,11 @@ export const LinksModule: React.FC<LinksModuleProps> = ({ userId, isSignedIn, on
             value={description}
             onChange={(e) => setDescription(e.target.value)}
             placeholder="설명 (선택)"
-            className="flex-1 px-3 py-2 text-sm bg-[#080C14] border border-[#23324B] rounded-lg text-white"
+            className="flex-1 px-3 py-2 text-sm bg-[#F4F6FA] border border-[#CBD5E1] rounded-lg text-[#0F172A]"
           />
           <button
             type="submit"
-            className="inline-flex items-center justify-center gap-1.5 px-4 py-2 text-sm font-medium bg-[#F1F5F9] text-[#080C14] rounded-lg whitespace-nowrap"
+            className="inline-flex items-center justify-center gap-1.5 px-4 py-2 text-sm font-medium bg-[#4F46E5] text-white rounded-lg whitespace-nowrap"
           >
             <Plus className="w-4 h-4" />
             무료 링크 등록
@@ -167,7 +167,7 @@ export const LinksModule: React.FC<LinksModuleProps> = ({ userId, isSignedIn, on
             key={c}
             onClick={() => setFilterCat(c)}
             className={`px-3 py-1.5 text-xs rounded-md ${
-              filterCat === c ? 'bg-[#1E2B42] text-white' : 'text-[#94A3B8] hover:text-white'
+              filterCat === c ? 'bg-[#E2E8F0] text-[#0F172A]' : 'text-[#475569] hover:text-[#0F172A]'
             }`}
           >
             {c}
@@ -176,39 +176,39 @@ export const LinksModule: React.FC<LinksModuleProps> = ({ userId, isSignedIn, on
       </div>
 
       {!isSignedIn ? (
-        <p className="text-sm text-[#94A3B8] bg-[#0F1623] border border-[#1F2D45] rounded-xl p-8 text-center">
+        <p className="text-sm text-[#475569] bg-[#FFFFFF] border border-[#E2E8F0] rounded-xl p-8 text-center">
           로그인하면 나만의 링크 모음을 저장하고 통계를 확인할 수 있습니다.
         </p>
       ) : filtered.length === 0 ? (
-        <p className="text-sm text-[#94A3B8] bg-[#0F1623] border border-[#1F2D45] rounded-xl p-8 text-center">
+        <p className="text-sm text-[#475569] bg-[#FFFFFF] border border-[#E2E8F0] rounded-xl p-8 text-center">
           아직 등록된 링크가 없습니다.
         </p>
       ) : (
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
           {filtered.map((row) => (
-            <div key={row.id} className="bg-[#0F1623] border border-[#1F2D45] rounded-xl p-4 space-y-2.5">
+            <div key={row.id} className="bg-[#FFFFFF] border border-[#E2E8F0] rounded-xl p-4 space-y-2.5">
               <div className="flex items-start justify-between gap-2">
                 <div className="min-w-0">
-                  <p className="text-xs text-[#94A3B8] tabular-nums">
+                  <p className="text-xs text-[#475569] tabular-nums">
                     {row.category} · 클릭 {row.clicks}
                   </p>
-                  <h3 className="text-sm font-semibold text-white truncate mt-0.5">{row.title}</h3>
+                  <h3 className="text-sm font-semibold text-[#0F172A] truncate mt-0.5">{row.title}</h3>
                 </div>
                 <button
                   onClick={() => handleDelete(row.id)}
-                  className="p-1 text-[#6B7280] hover:text-red-400"
+                  className="p-1 text-[#64748B] hover:text-red-700"
                   title="삭제"
                 >
                   <Trash2 className="w-3.5 h-3.5" />
                 </button>
               </div>
-              {row.description && <p className="text-xs text-[#9CA3AF] line-clamp-2">{row.description}</p>}
+              {row.description && <p className="text-xs text-[#475569] line-clamp-2">{row.description}</p>}
               <a
                 href={safeUrl(row.url)}
                 target="_blank"
                 rel="noopener noreferrer"
                 onClick={() => handleOpen(row)}
-                className="inline-flex items-center gap-1.5 text-xs text-[#818CF8] hover:text-[#A5B4FC] truncate max-w-full"
+                className="inline-flex items-center gap-1.5 text-xs text-[#4F46E5] hover:text-[#4338CA] truncate max-w-full"
               >
                 <ExternalLink className="w-3.5 h-3.5 shrink-0" />
                 <span className="truncate">{row.url}</span>

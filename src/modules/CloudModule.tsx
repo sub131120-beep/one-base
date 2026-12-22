@@ -123,12 +123,12 @@ export const CloudModule: React.FC<CloudModuleProps> = ({ userId, isSignedIn, on
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-semibold text-[#F1F5F9]">One.base Cloud</h1>
-          <p className="text-sm text-[#94A3B8] mt-1">
+          <h1 className="text-2xl font-semibold text-[#0F172A]">One.base Cloud</h1>
+          <p className="text-sm text-[#475569] mt-1">
             모든 파일은 기본 비공개로 저장되며, 원할 때만 만료 기간이 있는 공유 링크를 생성합니다.
           </p>
         </div>
-        <label className="inline-flex items-center gap-2 px-4 py-2 text-sm font-medium bg-[#F1F5F9] text-[#080C14] rounded-lg hover:bg-white cursor-pointer">
+        <label className="inline-flex items-center gap-2 px-4 py-2 text-sm font-medium bg-[#4F46E5] text-white rounded-lg hover:bg-[#4338CA] cursor-pointer">
           <Upload className="w-4 h-4" />
           파일 업로드
           <input
@@ -149,25 +149,25 @@ export const CloudModule: React.FC<CloudModuleProps> = ({ userId, isSignedIn, on
       </div>
 
       {/* Quota bar */}
-      <div className="bg-[#0F1623] border border-[#1F2D45] rounded-xl p-5 space-y-2.5">
-        <div className="flex items-center justify-between text-xs text-[#CBD5E1] tabular-nums">
+      <div className="bg-[#FFFFFF] border border-[#E2E8F0] rounded-xl p-5 space-y-2.5">
+        <div className="flex items-center justify-between text-xs text-[#334155] tabular-nums">
           <span>저장 공간 사용량</span>
           <span>
             {(totalBytes / 1024 / 1024).toFixed(2)} MB / 500 MB ({pct}%)
           </span>
         </div>
-        <div className="h-2 bg-[#1A263B] rounded-full overflow-hidden">
-          <div className="h-full bg-[#818CF8] rounded-full transition-all" style={{ width: `${Math.max(pct, 2)}%` }} />
+        <div className="h-2 bg-[#E9EEF6] rounded-full overflow-hidden">
+          <div className="h-full bg-[#4F46E5] rounded-full transition-all" style={{ width: `${Math.max(pct, 2)}%` }} />
         </div>
       </div>
 
       {!isSignedIn ? (
-        <div className="bg-[#0F1623] border border-[#1F2D45] rounded-xl p-10 text-center space-y-3">
-          <Lock className="w-6 h-6 text-[#818CF8] mx-auto" />
-          <p className="text-sm text-[#E5E7EB]">개인 클라우드 보관함은 로그인 후 이용할 수 있습니다.</p>
+        <div className="bg-[#FFFFFF] border border-[#E2E8F0] rounded-xl p-10 text-center space-y-3">
+          <Lock className="w-6 h-6 text-[#4F46E5] mx-auto" />
+          <p className="text-sm text-[#0F172A]">개인 클라우드 보관함은 로그인 후 이용할 수 있습니다.</p>
           <button
             onClick={onOpenAuth}
-            className="px-4 py-2 text-sm font-medium bg-[#F1F5F9] text-[#080C14] rounded-lg"
+            className="px-4 py-2 text-sm font-medium bg-[#4F46E5] text-white rounded-lg"
           >
             로그인하기
           </button>
@@ -186,38 +186,38 @@ export const CloudModule: React.FC<CloudModuleProps> = ({ userId, isSignedIn, on
                 value={newName}
                 onChange={(e) => setNewName(e.target.value)}
                 placeholder="새 폴더 또는 메모 이름"
-                className="px-3 py-2 text-xs bg-[#0F1623] border border-[#1F2D45] rounded-lg text-white w-52"
+                className="px-3 py-2 text-xs bg-[#FFFFFF] border border-[#E2E8F0] rounded-lg text-[#0F172A] w-52"
               />
               <select
                 value={newKind}
                 onChange={(e) => setNewKind(e.target.value as CloudRow['kind'])}
-                className="px-3 py-2 text-xs bg-[#0F1623] border border-[#1F2D45] rounded-lg text-white"
+                className="px-3 py-2 text-xs bg-[#FFFFFF] border border-[#E2E8F0] rounded-lg text-[#0F172A]"
               >
                 <option value="folder">폴더</option>
                 <option value="document">문서</option>
               </select>
               <button
                 type="submit"
-                className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium bg-[#172033] text-white rounded-lg"
+                className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium bg-[#EEF2F7] text-[#0F172A] rounded-lg"
               >
                 <FolderPlus className="w-3.5 h-3.5" />
                 추가
               </button>
             </form>
             <div className="flex items-center gap-2">
-              <div className="flex items-center gap-2 px-3 py-1.5 bg-[#0F1623] border border-[#1F2D45] rounded-lg">
-                <Search className="w-3.5 h-3.5 text-[#94A3B8]" />
+              <div className="flex items-center gap-2 px-3 py-1.5 bg-[#FFFFFF] border border-[#E2E8F0] rounded-lg">
+                <Search className="w-3.5 h-3.5 text-[#475569]" />
                 <input
                   value={search}
                   onChange={(e) => setSearch(e.target.value)}
                   placeholder="파일 검색"
-                  className="bg-transparent text-xs text-white focus:outline-none w-36"
+                  className="bg-transparent text-xs text-[#0F172A] focus:outline-none w-36"
                 />
               </div>
               <select
                 value={sortBy}
                 onChange={(e) => setSortBy(e.target.value as 'name' | 'size')}
-                className="px-3 py-1.5 text-xs bg-[#0F1623] border border-[#1F2D45] rounded-lg text-white"
+                className="px-3 py-1.5 text-xs bg-[#FFFFFF] border border-[#E2E8F0] rounded-lg text-[#0F172A]"
               >
                 <option value="name">이름순</option>
                 <option value="size">용량순</option>
@@ -225,17 +225,17 @@ export const CloudModule: React.FC<CloudModuleProps> = ({ userId, isSignedIn, on
             </div>
           </div>
 
-          <div className="bg-[#0F1623] border border-[#1F2D45] rounded-xl divide-y divide-[#1A263B]">
+          <div className="bg-[#FFFFFF] border border-[#E2E8F0] rounded-xl divide-y divide-[#E9EEF6]">
             {filtered.length === 0 ? (
-              <p className="p-8 text-sm text-[#94A3B8] text-center">보관함이 비어 있습니다.</p>
+              <p className="p-8 text-sm text-[#475569] text-center">보관함이 비어 있습니다.</p>
             ) : (
               filtered.map((item) => (
                 <div key={item.id} className="px-5 py-3.5 flex flex-wrap items-center justify-between gap-3">
                   <div className="flex items-center gap-3 min-w-0">
-                    <FileText className="w-4 h-4 text-[#818CF8] shrink-0" />
+                    <FileText className="w-4 h-4 text-[#4F46E5] shrink-0" />
                     <div className="min-w-0">
-                      <p className="text-sm text-[#F1F5F9] truncate">{item.name}</p>
-                      <p className="text-xs text-[#94A3B8] tabular-nums">
+                      <p className="text-sm text-[#0F172A] truncate">{item.name}</p>
+                      <p className="text-xs text-[#475569] tabular-nums">
                         {item.kind} · {(item.sizeBytes / 1024).toFixed(1)} KB ·{' '}
                         {item.visibility === 'private'
                           ? '비공개'
@@ -246,14 +246,14 @@ export const CloudModule: React.FC<CloudModuleProps> = ({ userId, isSignedIn, on
                   <div className="flex items-center gap-2">
                     <button
                       onClick={() => handleShareToggle(item)}
-                      className="inline-flex items-center gap-1 px-3 py-1.5 text-xs rounded-lg bg-[#172033] text-[#D1D5DB] hover:text-white"
+                      className="inline-flex items-center gap-1 px-3 py-1.5 text-xs rounded-lg bg-[#EEF2F7] text-[#334155] hover:text-[#0F172A]"
                     >
                       <Link2 className="w-3.5 h-3.5" />
                       {item.visibility === 'private' ? '공유 링크' : '비공개 전환'}
                     </button>
                     <button
                       onClick={() => handleDelete(item.id)}
-                      className="p-1.5 rounded-lg text-[#94A3B8] hover:text-red-400"
+                      className="p-1.5 rounded-lg text-[#475569] hover:text-red-700"
                       title="삭제"
                     >
                       <Trash2 className="w-4 h-4" />

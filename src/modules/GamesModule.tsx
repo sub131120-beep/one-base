@@ -59,7 +59,7 @@ function CubeMatchGame({ onScore }: { onScore: (s: number) => void }) {
 
   return (
     <div className="flex flex-col items-center gap-4 py-6">
-      <p className="text-sm text-[#CBD5E1]">모든 타일을 밝게 점등하세요 · 이동 횟수 {moves}</p>
+      <p className="text-sm text-[#334155]">모든 타일을 밝게 점등하세요 · 이동 횟수 {moves}</p>
       <div className="grid grid-cols-4 gap-2">
         {grid.map((on, i) => (
           <button
@@ -67,20 +67,20 @@ function CubeMatchGame({ onScore }: { onScore: (s: number) => void }) {
             onClick={() => toggle(i)}
             className={`w-16 h-16 rounded-lg transition-colors border ${
               on
-                ? 'bg-[#818CF8] border-[#A5B4FC]'
-                : 'bg-[#151E2E] border-[#23324B] hover:bg-[#1A263B]'
+                ? 'bg-[#4F46E5] border-[#4338CA]'
+                : 'bg-[#F8FAFC] border-[#CBD5E1] hover:bg-[#E9EEF6]'
             }`}
           />
         ))}
       </div>
-      {cleared && <p className="text-sm font-medium text-[#818CF8]">클리어! 점수가 기록되었습니다.</p>}
+      {cleared && <p className="text-sm font-medium text-[#4F46E5]">클리어! 점수가 기록되었습니다.</p>}
       <button
         onClick={() => {
           setGrid(Array.from({ length: 16 }, (_, i) => (i * 7) % 3 === 0));
           setMoves(0);
           setCleared(false);
         }}
-        className="px-4 py-2 text-xs bg-[#172033] text-white rounded-lg"
+        className="px-4 py-2 text-xs bg-[#EEF2F7] text-[#0F172A] rounded-lg"
       >
         다시 시작
       </button>
@@ -122,7 +122,7 @@ function SignalGridGame({ onScore }: { onScore: (s: number) => void }) {
 
   return (
     <div className="flex flex-col items-center gap-4 py-6">
-      <p className="text-sm text-[#CBD5E1] tabular-nums">
+      <p className="text-sm text-[#334155] tabular-nums">
         남은 시간 {timeLeft}초 · 점수 {score}
       </p>
       <div className="grid grid-cols-3 gap-2">
@@ -132,8 +132,8 @@ function SignalGridGame({ onScore }: { onScore: (s: number) => void }) {
             onClick={() => hit(i)}
             className={`w-20 h-20 rounded-xl border transition-colors ${
               playing && i === target
-                ? 'bg-[#F1F5F9] border-white'
-                : 'bg-[#151E2E] border-[#23324B] hover:bg-[#1A263B]'
+                ? 'bg-[#4F46E5] border-[#4338CA]'
+                : 'bg-[#F8FAFC] border-[#CBD5E1] hover:bg-[#E9EEF6]'
             }`}
           />
         ))}
@@ -146,7 +146,7 @@ function SignalGridGame({ onScore }: { onScore: (s: number) => void }) {
             setTarget(Math.floor(Math.random() * 9));
             setPlaying(true);
           }}
-          className="px-5 py-2 text-sm font-medium bg-[#F1F5F9] text-[#080C14] rounded-lg"
+          className="px-5 py-2 text-sm font-medium bg-[#4F46E5] text-white rounded-lg"
         >
           15초 도전 시작
         </button>
@@ -184,7 +184,7 @@ function ObsidianDriftGame({ onScore }: { onScore: (s: number) => void }) {
 
   return (
     <div className="flex flex-col items-center gap-4 py-6">
-      <p className="text-sm text-[#CBD5E1] tabular-nums">점수 {score}</p>
+      <p className="text-sm text-[#334155] tabular-nums">점수 {score}</p>
       <div className="grid grid-cols-3 gap-2 w-64">
         {Array.from({ length: 15 }).map((_, idx) => {
           const r = Math.floor(idx / 3);
@@ -196,10 +196,10 @@ function ObsidianDriftGame({ onScore }: { onScore: (s: number) => void }) {
               key={idx}
               className={`h-10 rounded-md border ${
                 isPlayer
-                  ? 'bg-[#F1F5F9] border-white'
+                  ? 'bg-[#4F46E5] border-[#4338CA]'
                   : isObs
                     ? 'bg-red-500/70 border-red-400'
-                    : 'bg-[#131C2E] border-[#1F2D45]'
+                    : 'bg-[#F1F5F9] border-[#E2E8F0]'
               }`}
             />
           );
@@ -211,7 +211,7 @@ function ObsidianDriftGame({ onScore }: { onScore: (s: number) => void }) {
             key={l}
             onClick={() => setLane(l)}
             className={`px-4 py-2 text-xs rounded-lg border ${
-              lane === l ? 'bg-[#818CF8] text-[#080C14] border-[#818CF8]' : 'bg-[#172033] text-white border-[#23324B]'
+              lane === l ? 'bg-[#4F46E5] text-white border-[#4F46E5]' : 'bg-[#EEF2F7] text-[#0F172A] border-[#CBD5E1]'
             }`}
           >
             {l === 0 ? '좌' : l === 1 ? '중' : '우'}
@@ -226,7 +226,7 @@ function ObsidianDriftGame({ onScore }: { onScore: (s: number) => void }) {
             setObsLane(Math.floor(Math.random() * 3));
             setRunning(true);
           }}
-          className="px-5 py-2 text-sm font-medium bg-[#F1F5F9] text-[#080C14] rounded-lg"
+          className="px-5 py-2 text-sm font-medium bg-[#4F46E5] text-white rounded-lg"
         >
           주행 시작
         </button>
@@ -257,7 +257,7 @@ export const GamesModule: React.FC<GamesModuleProps> = ({
   const [formDesc, setFormDesc] = useState('');
   const [formVersion, setFormVersion] = useState('1.0.0');
   const [formHtml, setFormHtml] = useState(
-    '<!doctype html><html><body style="background:#0a0b0d;color:#f2f3f5;font-family:sans-serif;display:flex;align-items:center;justify-content:center;height:100vh;margin:0"><div style="text-align:center"><h2>One.base 샌드박스 게임</h2><button id="b" style="padding:10px 20px;margin-top:12px;background:#c8a97e;border:0;border-radius:8px;cursor:pointer">클릭: 0</button></div><script>let n=0;b.onclick=()=>b.textContent="클릭: "+(++n);</script></body></html>',
+    '<!doctype html><html><body style="background:#F4F6FA;color:#0F172A;font-family:sans-serif;display:flex;align-items:center;justify-content:center;height:100vh;margin:0"><div style="text-align:center"><h2>One.base 샌드박스 게임</h2><button id="b" style="padding:10px 20px;margin-top:12px;background:#c8a97e;border:0;border-radius:8px;cursor:pointer">클릭: 0</button></div><script>let n=0;b.onclick=()=>b.textContent="클릭: "+(++n);</script></body></html>',
   );
 
   const loadLeaderboard = async (gameId: string) => {
@@ -360,14 +360,14 @@ export const GamesModule: React.FC<GamesModuleProps> = ({
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-semibold text-[#F1F5F9]">One.base Game Center</h1>
-          <p className="text-sm text-[#94A3B8] mt-1">
+          <h1 className="text-2xl font-semibold text-[#0F172A]">One.base Game Center</h1>
+          <p className="text-sm text-[#475569] mt-1">
             웹게임을 즉시 실행하고 HTML5 창작 게임을 안전한 샌드박스에서 배포하세요.
           </p>
         </div>
         <button
           onClick={() => setShowSubmit((v) => !v)}
-          className="inline-flex items-center gap-2 px-4 py-2 text-sm font-medium bg-[#F1F5F9] text-[#080C14] rounded-lg hover:bg-white"
+          className="inline-flex items-center gap-2 px-4 py-2 text-sm font-medium bg-[#4F46E5] text-white rounded-lg hover:bg-[#4338CA]"
         >
           <Plus className="w-4 h-4" />
           게임 제출
@@ -375,33 +375,33 @@ export const GamesModule: React.FC<GamesModuleProps> = ({
       </div>
 
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="flex flex-wrap items-center gap-1 bg-[#0F1623] p-1 rounded-lg border border-[#1F2D45]">
+        <div className="flex flex-wrap items-center gap-1 bg-[#FFFFFF] p-1 rounded-lg border border-[#E2E8F0]">
           {GENRES.map((g) => (
             <button
               key={g}
               onClick={() => setGenre(g)}
               className={`px-3 py-1.5 text-xs font-medium rounded-md whitespace-nowrap ${
-                genre === g ? 'bg-[#1E2B42] text-white' : 'text-[#94A3B8] hover:text-white'
+                genre === g ? 'bg-[#E2E8F0] text-[#0F172A]' : 'text-[#475569] hover:text-[#0F172A]'
               }`}
             >
               {g}
             </button>
           ))}
         </div>
-        <div className="flex items-center gap-2 px-3 py-1.5 bg-[#0F1623] border border-[#1F2D45] rounded-lg">
-          <Search className="w-3.5 h-3.5 text-[#94A3B8]" />
+        <div className="flex items-center gap-2 px-3 py-1.5 bg-[#FFFFFF] border border-[#E2E8F0] rounded-lg">
+          <Search className="w-3.5 h-3.5 text-[#475569]" />
           <input
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder="게임 검색"
-            className="bg-transparent text-xs text-white focus:outline-none w-40"
+            className="bg-transparent text-xs text-[#0F172A] focus:outline-none w-40"
           />
         </div>
       </div>
 
       {showSubmit && (
-        <form onSubmit={handleSubmitGame} className="bg-[#0F1623] border border-[#1F2D45] rounded-xl p-5 space-y-3">
-          <div className="flex items-center gap-2 text-xs text-[#818CF8]">
+        <form onSubmit={handleSubmitGame} className="bg-[#FFFFFF] border border-[#E2E8F0] rounded-xl p-5 space-y-3">
+          <div className="flex items-center gap-2 text-xs text-[#4F46E5]">
             <ShieldCheck className="w-4 h-4" />
             제출된 HTML5 게임은 격리된 iframe sandbox(allow-scripts)에서 실행되며 One.base 계정·관리자 영역에 접근할 수 없습니다.
           </div>
@@ -411,12 +411,12 @@ export const GamesModule: React.FC<GamesModuleProps> = ({
               onChange={(e) => setFormTitle(e.target.value)}
               placeholder="게임 이름"
               required
-              className="px-3 py-2 text-sm bg-[#080C14] border border-[#23324B] rounded-lg text-white"
+              className="px-3 py-2 text-sm bg-[#F4F6FA] border border-[#CBD5E1] rounded-lg text-[#0F172A]"
             />
             <select
               value={formGenre}
               onChange={(e) => setFormGenre(e.target.value as GameEntry['genre'])}
-              className="px-3 py-2 text-sm bg-[#080C14] border border-[#23324B] rounded-lg text-white"
+              className="px-3 py-2 text-sm bg-[#F4F6FA] border border-[#CBD5E1] rounded-lg text-[#0F172A]"
             >
               {GENRES.filter((x) => x !== '전체').map((g) => (
                 <option key={g} value={g}>
@@ -428,7 +428,7 @@ export const GamesModule: React.FC<GamesModuleProps> = ({
               value={formVersion}
               onChange={(e) => setFormVersion(e.target.value)}
               placeholder="버전 (예: 1.0.0)"
-              className="px-3 py-2 text-sm bg-[#080C14] border border-[#23324B] rounded-lg text-white"
+              className="px-3 py-2 text-sm bg-[#F4F6FA] border border-[#CBD5E1] rounded-lg text-[#0F172A]"
             />
           </div>
           <input
@@ -436,19 +436,19 @@ export const GamesModule: React.FC<GamesModuleProps> = ({
             onChange={(e) => setFormDesc(e.target.value)}
             placeholder="게임 설명"
             required
-            className="w-full px-3 py-2 text-sm bg-[#080C14] border border-[#23324B] rounded-lg text-white"
+            className="w-full px-3 py-2 text-sm bg-[#F4F6FA] border border-[#CBD5E1] rounded-lg text-[#0F172A]"
           />
           <textarea
             value={formHtml}
             onChange={(e) => setFormHtml(e.target.value)}
             rows={5}
-            className="w-full px-3 py-2 text-xs font-mono bg-[#080C14] border border-[#23324B] rounded-lg text-[#D1D5DB]"
+            className="w-full px-3 py-2 text-xs font-mono bg-[#F4F6FA] border border-[#CBD5E1] rounded-lg text-[#334155]"
           />
           <div className="flex justify-end gap-2">
-            <button type="button" onClick={() => setShowSubmit(false)} className="px-4 py-2 text-sm text-[#94A3B8]">
+            <button type="button" onClick={() => setShowSubmit(false)} className="px-4 py-2 text-sm text-[#475569]">
               취소
             </button>
-            <button type="submit" className="px-4 py-2 text-sm font-medium bg-[#F1F5F9] text-[#080C14] rounded-lg">
+            <button type="submit" className="px-4 py-2 text-sm font-medium bg-[#4F46E5] text-white rounded-lg">
               등록
             </button>
           </div>
@@ -456,20 +456,20 @@ export const GamesModule: React.FC<GamesModuleProps> = ({
       )}
 
       {activeGame && (
-        <div className="bg-[#0F1623] border border-[#2A3C5A] rounded-2xl overflow-hidden">
-          <div className="px-5 py-3.5 border-b border-[#1F2D45] flex items-center justify-between gap-4">
+        <div className="bg-[#FFFFFF] border border-[#CBD5E1] rounded-2xl overflow-hidden">
+          <div className="px-5 py-3.5 border-b border-[#E2E8F0] flex items-center justify-between gap-4">
             <div>
-              <h2 className="text-base font-semibold text-white">{activeGame.title}</h2>
-              <p className="text-xs text-[#94A3B8]">
+              <h2 className="text-base font-semibold text-[#0F172A]">{activeGame.title}</h2>
+              <p className="text-xs text-[#475569]">
                 {activeGame.creatorName} · v{activeGame.version} · {activeGame.genre}
               </p>
             </div>
-            <button onClick={() => setActiveGame(null)} className="p-1.5 rounded-lg text-[#94A3B8] hover:text-white">
+            <button onClick={() => setActiveGame(null)} className="p-1.5 rounded-lg text-[#475569] hover:text-[#0F172A]">
               <X className="w-5 h-5" />
             </button>
           </div>
           <div className="grid grid-cols-1 lg:grid-cols-[1fr_280px]">
-            <div className="bg-[#080C14] min-h-[380px] flex items-center justify-center p-4">
+            <div className="bg-[#F4F6FA] min-h-[380px] flex items-center justify-center p-4">
               {activeGame.builtinType === 'cube_match' && <CubeMatchGame onScore={recordScore} />}
               {activeGame.builtinType === 'signal_grid' && <SignalGridGame onScore={recordScore} />}
               {activeGame.builtinType === 'obsidian_drift' && <ObsidianDriftGame onScore={recordScore} />}
@@ -478,25 +478,25 @@ export const GamesModule: React.FC<GamesModuleProps> = ({
                   title={activeGame.title}
                   sandbox="allow-scripts"
                   srcDoc={activeGame.customHtml || ''}
-                  className="w-full h-[380px] rounded-lg border border-[#1F2D45] bg-[#080C14]"
+                  className="w-full h-[380px] rounded-lg border border-[#E2E8F0] bg-[#F4F6FA]"
                 />
               )}
             </div>
-            <div className="p-5 border-t lg:border-t-0 lg:border-l border-[#1F2D45] space-y-4">
-              <div className="flex items-center gap-2 text-sm font-semibold text-[#F1F5F9]">
-                <Trophy className="w-4 h-4 text-[#818CF8]" />
+            <div className="p-5 border-t lg:border-t-0 lg:border-l border-[#E2E8F0] space-y-4">
+              <div className="flex items-center gap-2 text-sm font-semibold text-[#0F172A]">
+                <Trophy className="w-4 h-4 text-[#4F46E5]" />
                 게임 랭킹
               </div>
               {scores.length === 0 ? (
-                <p className="text-xs text-[#94A3B8]">아직 기록된 점수가 없습니다.</p>
+                <p className="text-xs text-[#475569]">아직 기록된 점수가 없습니다.</p>
               ) : (
                 <ol className="space-y-2 text-xs">
                   {scores.map((s, idx) => (
-                    <li key={s.id} className="flex items-center justify-between text-[#D1D5DB] tabular-nums">
+                    <li key={s.id} className="flex items-center justify-between text-[#334155] tabular-nums">
                       <span>
                         {idx + 1}. {s.playerName}
                       </span>
-                      <span className="text-[#818CF8] font-medium">{s.score}</span>
+                      <span className="text-[#4F46E5] font-medium">{s.score}</span>
                     </li>
                   ))}
                 </ol>
@@ -512,21 +512,21 @@ export const GamesModule: React.FC<GamesModuleProps> = ({
           return (
             <article
               key={g.id}
-              className="bg-[#0F1623] border border-[#1F2D45] rounded-xl overflow-hidden flex flex-col"
+              className="bg-[#FFFFFF] border border-[#E2E8F0] rounded-xl overflow-hidden flex flex-col"
             >
               <SafeImage src={g.thumbnail} alt={g.title} className="w-full h-44 object-cover" />
               <div className="p-5 flex-1 flex flex-col justify-between gap-4">
                 <div>
-                  <p className="text-xs text-[#94A3B8] tabular-nums">
+                  <p className="text-xs text-[#475569] tabular-nums">
                     {g.genre} · v{g.version} · 플레이 {g.plays}
                   </p>
-                  <h3 className="text-base font-semibold text-[#F1F5F9] mt-1">{g.title}</h3>
-                  <p className="text-sm text-[#9CA3AF] mt-1.5 line-clamp-2">{g.description}</p>
+                  <h3 className="text-base font-semibold text-[#0F172A] mt-1">{g.title}</h3>
+                  <p className="text-sm text-[#475569] mt-1.5 line-clamp-2">{g.description}</p>
                 </div>
-                <div className="flex items-center justify-between gap-2 pt-2 border-t border-[#1A263B]">
+                <div className="flex items-center justify-between gap-2 pt-2 border-t border-[#E9EEF6]">
                   <button
                     onClick={() => openGame(g)}
-                    className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium bg-[#F1F5F9] text-[#080C14] rounded-lg hover:bg-white"
+                    className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium bg-[#4F46E5] text-white rounded-lg hover:bg-[#4338CA]"
                   >
                     <Play className="w-3.5 h-3.5" />
                     실행
@@ -538,14 +538,14 @@ export const GamesModule: React.FC<GamesModuleProps> = ({
                           prev.includes(g.id) ? prev.filter((id) => id !== g.id) : [...prev, g.id],
                         )
                       }
-                      className={`p-2 rounded-lg ${isFav ? 'text-[#818CF8]' : 'text-[#94A3B8] hover:text-white'}`}
+                      className={`p-2 rounded-lg ${isFav ? 'text-[#4F46E5]' : 'text-[#475569] hover:text-[#0F172A]'}`}
                       title="즐겨찾기"
                     >
                       <Heart className="w-4 h-4" />
                     </button>
                     <button
                       onClick={() => handleReport(g.id)}
-                      className="p-2 rounded-lg text-[#94A3B8] hover:text-amber-400"
+                      className="p-2 rounded-lg text-[#475569] hover:text-amber-700"
                       title="신고"
                     >
                       <Flag className="w-4 h-4" />

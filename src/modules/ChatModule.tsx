@@ -955,15 +955,15 @@ export const ChatModule: React.FC<ChatModuleProps> = ({
   return (
     <div className="grid grid-cols-1 lg:grid-cols-[264px_1fr_240px] gap-4 min-h-[660px]">
       {/* Left: Servers & Channels */}
-      <aside className="bg-[#0F1623] border border-[#1F2D45] rounded-xl p-4 flex flex-col gap-4">
+      <aside className="bg-[#FFFFFF] border border-[#E2E8F0] rounded-xl p-4 flex flex-col gap-4">
         <div className="flex items-center justify-between">
           <div>
-            <h2 className="text-sm font-semibold text-[#F1F5F9]">One.base Chat</h2>
-            <p className="text-[11px] text-[#818CF8]">Firestore 실시간 동기화</p>
+            <h2 className="text-sm font-semibold text-[#0F172A]">One.base Chat</h2>
+            <p className="text-[11px] text-[#4F46E5]">Firestore 실시간 동기화</p>
           </div>
           <button
             onClick={() => (isSignedIn ? setShowNewChannel((v) => !v) : onOpenAuth())}
-            className="p-1.5 rounded-lg text-[#CBD5E1] hover:text-white hover:bg-[#172033]"
+            className="p-1.5 rounded-lg text-[#334155] hover:text-[#0F172A] hover:bg-[#EEF2F7]"
             title="채널 만들기"
           >
             <Plus className="w-4 h-4" />
@@ -971,30 +971,30 @@ export const ChatModule: React.FC<ChatModuleProps> = ({
         </div>
 
         {showNewChannel && (
-          <form onSubmit={handleCreateChannel} className="space-y-2 pb-3 border-b border-[#1F2D45]">
+          <form onSubmit={handleCreateChannel} className="space-y-2 pb-3 border-b border-[#E2E8F0]">
             <input
               value={newChServer}
               onChange={(e) => setNewChServer(e.target.value)}
               placeholder="서버 이름"
-              className="w-full px-3 py-1.5 text-xs bg-[#080C14] border border-[#23324B] rounded-lg text-white"
+              className="w-full px-3 py-1.5 text-xs bg-[#F4F6FA] border border-[#CBD5E1] rounded-lg text-[#0F172A]"
             />
             <input
               value={newChName}
               onChange={(e) => setNewChName(e.target.value)}
               placeholder="채널 이름"
               required
-              className="w-full px-3 py-1.5 text-xs bg-[#080C14] border border-[#23324B] rounded-lg text-white"
+              className="w-full px-3 py-1.5 text-xs bg-[#F4F6FA] border border-[#CBD5E1] rounded-lg text-[#0F172A]"
             />
             <input
               value={newChDesc}
               onChange={(e) => setNewChDesc(e.target.value)}
               placeholder="채널 설명 (선택)"
-              className="w-full px-3 py-1.5 text-xs bg-[#080C14] border border-[#23324B] rounded-lg text-white"
+              className="w-full px-3 py-1.5 text-xs bg-[#F4F6FA] border border-[#CBD5E1] rounded-lg text-[#0F172A]"
             />
             <select
               value={newChKind}
               onChange={(e) => setNewChKind(e.target.value as FsChannel['kind'])}
-              className="w-full px-3 py-1.5 text-xs bg-[#080C14] border border-[#23324B] rounded-lg text-white"
+              className="w-full px-3 py-1.5 text-xs bg-[#F4F6FA] border border-[#CBD5E1] rounded-lg text-[#0F172A]"
             >
               <option value="public">공개 채널</option>
               <option value="group">그룹 채팅 (공개)</option>
@@ -1003,7 +1003,7 @@ export const ChatModule: React.FC<ChatModuleProps> = ({
             </select>
             <button
               type="submit"
-              className="w-full py-1.5 text-xs font-medium bg-[#6366F1] text-white rounded-lg hover:bg-[#4F46E5]"
+              className="w-full py-1.5 text-xs font-medium bg-[#4F46E5] text-white rounded-lg hover:bg-[#4338CA]"
             >
               채널 생성
             </button>
@@ -1012,15 +1012,15 @@ export const ChatModule: React.FC<ChatModuleProps> = ({
 
         <div className="space-y-4 overflow-y-auto flex-1">
           {channelsLoaded && channels.length === 0 ? (
-            <div className="bg-[#0B111E] border border-[#1F2D45] rounded-xl p-3 space-y-2.5 text-center">
-              <p className="text-xs text-[#CBD5E1] leading-relaxed">
+            <div className="bg-[#FFFFFF] border border-[#E2E8F0] rounded-xl p-3 space-y-2.5 text-center">
+              <p className="text-xs text-[#334155] leading-relaxed">
                 아직 생성된 실시간 채널이 없습니다.
               </p>
               <button
                 type="button"
                 onClick={handleBootstrapDefaultChannels}
                 disabled={bootstrapping}
-                className="w-full py-2 text-xs font-medium bg-[#6366F1] text-white rounded-lg hover:bg-[#4F46E5] disabled:opacity-60"
+                className="w-full py-2 text-xs font-medium bg-[#4F46E5] text-white rounded-lg hover:bg-[#4338CA] disabled:opacity-60"
               >
                 {bootstrapping ? '채널 생성 중...' : '기본 채널 만들기'}
               </button>
@@ -1037,8 +1037,8 @@ export const ChatModule: React.FC<ChatModuleProps> = ({
                       key={ch.id}
                       className={`flex items-center justify-between rounded-lg px-2 py-2 text-sm transition-colors ${
                         ch.id === activeChannel?.id
-                          ? 'bg-[#172033] text-white'
-                          : 'text-[#94A3B8] hover:bg-[#151E2E] hover:text-[#E5E7EB]'
+                          ? 'bg-[#EEF2F7] text-[#0F172A]'
+                          : 'text-[#475569] hover:bg-[#F8FAFC] hover:text-[#0F172A]'
                       }`}
                     >
                       <button
@@ -1049,7 +1049,7 @@ export const ChatModule: React.FC<ChatModuleProps> = ({
                         className="flex items-center gap-2 min-w-0 flex-1 text-left"
                       >
                         {ch.kind === 'private' || ch.kind === 'dm' ? (
-                          <Lock className="w-3.5 h-3.5 shrink-0 text-[#818CF8]" />
+                          <Lock className="w-3.5 h-3.5 shrink-0 text-[#4F46E5]" />
                         ) : (
                           <Hash className="w-3.5 h-3.5 shrink-0 opacity-70" />
                         )}
@@ -1058,14 +1058,14 @@ export const ChatModule: React.FC<ChatModuleProps> = ({
                       <div className="flex items-center gap-0.5 shrink-0">
                         <button
                           onClick={() => handleTogglePref(ch.id, 'pinned')}
-                          className={`p-1 rounded ${isPinned ? 'text-[#818CF8]' : 'text-[#475569] hover:text-white'}`}
+                          className={`p-1 rounded ${isPinned ? 'text-[#4F46E5]' : 'text-[#475569] hover:text-[#0F172A]'}`}
                           title="내 목록 상단 고정"
                         >
                           <Pin className="w-3 h-3" />
                         </button>
                         <button
                           onClick={() => handleTogglePref(ch.id, 'favorite')}
-                          className={`p-1 rounded ${isFav ? 'text-[#818CF8]' : 'text-[#475569] hover:text-white'}`}
+                          className={`p-1 rounded ${isFav ? 'text-[#4F46E5]' : 'text-[#475569] hover:text-[#0F172A]'}`}
                           title="즐겨찾기"
                         >
                           <Star className="w-3 h-3" />
@@ -1079,27 +1079,27 @@ export const ChatModule: React.FC<ChatModuleProps> = ({
           )}
         </div>
 
-        <p className="text-[11px] text-[#64748B] pt-2 border-t border-[#1A263B] leading-relaxed">
+        <p className="text-[11px] text-[#64748B] pt-2 border-t border-[#E9EEF6] leading-relaxed">
           파일·이미지·동영상·음성 메모는 최대 3.5MB까지 실제 저장·재생됩니다. 음성·영상 통화는 제외됩니다.
         </p>
       </aside>
 
       {/* Center: Messages */}
-      <section className="bg-[#0F1623] border border-[#1F2D45] rounded-xl flex flex-col overflow-hidden">
-        <div className="px-5 py-3.5 border-b border-[#1F2D45] flex flex-wrap items-center justify-between gap-3">
+      <section className="bg-[#FFFFFF] border border-[#E2E8F0] rounded-xl flex flex-col overflow-hidden">
+        <div className="px-5 py-3.5 border-b border-[#E2E8F0] flex flex-wrap items-center justify-between gap-3">
           <div className="min-w-0">
             <div className="flex items-center gap-2">
-              <h3 className="text-sm font-semibold text-[#F1F5F9] truncate">
+              <h3 className="text-sm font-semibold text-[#0F172A] truncate">
                 {activeChannel?.name || '채널 선택'}
               </h3>
               {activeChannel && (activeChannel.kind === 'private' || activeChannel.kind === 'dm') && (
-                <span className="inline-flex items-center gap-1 text-[11px] text-[#818CF8]">
+                <span className="inline-flex items-center gap-1 text-[11px] text-[#4F46E5]">
                   <Lock className="w-3 h-3" />
                   비공개 ({activeChannel.memberIds.length}명)
                 </span>
               )}
             </div>
-            <p className="text-xs text-[#94A3B8] truncate">{activeChannel?.description}</p>
+            <p className="text-xs text-[#475569] truncate">{activeChannel?.description}</p>
           </div>
           <div className="flex items-center gap-2">
             {canManageChannel && activeChannel && (
@@ -1107,7 +1107,7 @@ export const ChatModule: React.FC<ChatModuleProps> = ({
                 <button
                   type="button"
                   onClick={() => setShowMembers((v) => !v)}
-                  className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-[#080C14] border border-[#23324B] text-xs text-[#CBD5E1] hover:text-white"
+                  className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-[#F4F6FA] border border-[#CBD5E1] text-xs text-[#334155] hover:text-[#0F172A]"
                   title="멤버 초대 및 관리"
                 >
                   <UserPlus className="w-3.5 h-3.5" />
@@ -1125,7 +1125,7 @@ export const ChatModule: React.FC<ChatModuleProps> = ({
                     <button
                       type="button"
                       onClick={() => setConfirmDeleteChannelId(null)}
-                      className="px-2 py-1.5 rounded-lg bg-[#080C14] border border-[#23324B] text-xs text-[#94A3B8] hover:text-white"
+                      className="px-2 py-1.5 rounded-lg bg-[#F4F6FA] border border-[#CBD5E1] text-xs text-[#475569] hover:text-[#0F172A]"
                     >
                       취소
                     </button>
@@ -1134,7 +1134,7 @@ export const ChatModule: React.FC<ChatModuleProps> = ({
                   <button
                     type="button"
                     onClick={() => setConfirmDeleteChannelId(activeChannel.id)}
-                    className="p-1.5 rounded-lg bg-[#080C14] border border-[#23324B] text-[#94A3B8] hover:text-red-400"
+                    className="p-1.5 rounded-lg bg-[#F4F6FA] border border-[#CBD5E1] text-[#475569] hover:text-red-700"
                     title="채널 삭제"
                   >
                     <Trash2 className="w-3.5 h-3.5" />
@@ -1142,13 +1142,13 @@ export const ChatModule: React.FC<ChatModuleProps> = ({
                 )}
               </>
             )}
-            <div className="flex items-center gap-2 bg-[#080C14] border border-[#23324B] rounded-lg px-2.5 py-1.5">
-              <Search className="w-3.5 h-3.5 text-[#94A3B8]" />
+            <div className="flex items-center gap-2 bg-[#F4F6FA] border border-[#CBD5E1] rounded-lg px-2.5 py-1.5">
+              <Search className="w-3.5 h-3.5 text-[#475569]" />
               <input
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
                 placeholder="메시지 검색"
-                className="bg-transparent text-xs text-white focus:outline-none w-28 sm:w-40"
+                className="bg-transparent text-xs text-[#0F172A] focus:outline-none w-28 sm:w-40"
               />
             </div>
           </div>
@@ -1156,10 +1156,10 @@ export const ChatModule: React.FC<ChatModuleProps> = ({
 
         {/* Channel Members Management Drawer */}
         {showMembers && activeChannel && canManageChannel && (
-          <div className="px-5 py-3 bg-[#0B111E] border-b border-[#1F2D45] space-y-2.5">
+          <div className="px-5 py-3 bg-[#FFFFFF] border-b border-[#E2E8F0] space-y-2.5">
             <div className="flex items-center justify-between">
-              <p className="text-xs font-semibold text-[#F1F5F9]">채널 멤버 관리 ({activeChannel.memberIds.length}명)</p>
-              <button onClick={() => setShowMembers(false)} className="text-[#94A3B8] hover:text-white">
+              <p className="text-xs font-semibold text-[#0F172A]">채널 멤버 관리 ({activeChannel.memberIds.length}명)</p>
+              <button onClick={() => setShowMembers(false)} className="text-[#475569] hover:text-[#0F172A]">
                 <X className="w-3.5 h-3.5" />
               </button>
             </div>
@@ -1168,12 +1168,12 @@ export const ChatModule: React.FC<ChatModuleProps> = ({
                 value={inviteUid}
                 onChange={(e) => setInviteUid(e.target.value)}
                 placeholder="초대할 사용자 ID 붙여넣기"
-                className="flex-1 min-w-0 px-3 py-1.5 text-xs bg-[#080C14] border border-[#23324B] rounded-lg text-white"
+                className="flex-1 min-w-0 px-3 py-1.5 text-xs bg-[#F4F6FA] border border-[#CBD5E1] rounded-lg text-[#0F172A]"
               />
               <button
                 type="button"
                 onClick={() => handleInviteMember(inviteUid)}
-                className="px-3 py-1.5 text-xs font-medium bg-[#6366F1] text-white rounded-lg hover:bg-[#4F46E5] shrink-0"
+                className="px-3 py-1.5 text-xs font-medium bg-[#4F46E5] text-white rounded-lg hover:bg-[#4338CA] shrink-0"
               >
                 초대
               </button>
@@ -1187,7 +1187,7 @@ export const ChatModule: React.FC<ChatModuleProps> = ({
                       key={f.friendUid}
                       type="button"
                       onClick={() => handleInviteMember(f.friendUid)}
-                      className="text-[11px] px-2.5 py-1 rounded-lg bg-[#151E2E] border border-[#23324B] text-[#CBD5E1] hover:text-white"
+                      className="text-[11px] px-2.5 py-1 rounded-lg bg-[#F8FAFC] border border-[#CBD5E1] text-[#334155] hover:text-[#0F172A]"
                     >
                       + {f.friendName} 초대
                     </button>
@@ -1198,14 +1198,14 @@ export const ChatModule: React.FC<ChatModuleProps> = ({
               {activeChannel.memberIds.map((uid) => (
                 <span
                   key={uid}
-                  className="inline-flex items-center gap-1.5 text-[11px] px-2 py-1 rounded bg-[#151E2E] text-[#CBD5E1]"
+                  className="inline-flex items-center gap-1.5 text-[11px] px-2 py-1 rounded bg-[#F8FAFC] text-[#334155]"
                 >
                   {uid === activeChannel.createdBy ? `${uid.slice(0, 10)} (방장)` : uid.slice(0, 10)}
                   {uid !== activeChannel.createdBy && (
                     <button
                       type="button"
                       onClick={() => handleRemoveMember(uid)}
-                      className="text-[#64748B] hover:text-red-400"
+                      className="text-[#64748B] hover:text-red-700"
                     >
                       <X className="w-3 h-3" />
                     </button>
@@ -1218,30 +1218,30 @@ export const ChatModule: React.FC<ChatModuleProps> = ({
 
         <div className="flex-1 overflow-y-auto p-5 space-y-4 max-h-[500px]">
           {messagesLoading ? (
-            <div className="flex items-center justify-center gap-2 py-12 text-sm text-[#94A3B8]">
-              <Loader2 className="w-4 h-4 animate-spin text-[#818CF8]" />
+            <div className="flex items-center justify-center gap-2 py-12 text-sm text-[#475569]">
+              <Loader2 className="w-4 h-4 animate-spin text-[#4F46E5]" />
               실시간 메시지 동기화 중...
             </div>
           ) : !activeChannel ? (
-            <p className="text-sm text-[#94A3B8] text-center py-12">
+            <p className="text-sm text-[#475569] text-center py-12">
               왼쪽에서 채널을 선택하거나 기본 채널을 만들어 주세요.
             </p>
           ) : filteredMessages.length === 0 ? (
-            <p className="text-sm text-[#94A3B8] text-center py-12">
+            <p className="text-sm text-[#475569] text-center py-12">
               {search ? '검색 결과가 없습니다.' : '아직 메시지가 없습니다. 첫 대화를 시작해 보세요.'}
             </p>
           ) : (
             filteredMessages.map((m) => (
               <div key={m.id} className="group space-y-1">
                 <div className="flex items-baseline gap-2">
-                  <span className="text-sm font-medium text-[#F1F5F9]">{m.senderName}</span>
+                  <span className="text-sm font-medium text-[#0F172A]">{m.senderName}</span>
                   <span className="text-xs text-[#64748B] tabular-nums">
                     {formatFsDate(m.createdAt)}
                     {m.edited ? ' · 수정됨' : ''}
                   </span>
                 </div>
                 {m.replyPreview && (
-                  <p className="text-xs text-[#94A3B8] pl-3 border-l border-[#334155]">
+                  <p className="text-xs text-[#475569] pl-3 border-l border-[#CBD5E1]">
                     답장: {m.replyPreview}
                   </p>
                 )}
@@ -1250,17 +1250,17 @@ export const ChatModule: React.FC<ChatModuleProps> = ({
                     <input
                       value={editDraft}
                       onChange={(e) => setEditDraft(e.target.value)}
-                      className="flex-1 px-3 py-1.5 text-sm bg-[#080C14] border border-[#23324B] rounded-lg text-white"
+                      className="flex-1 px-3 py-1.5 text-sm bg-[#F4F6FA] border border-[#CBD5E1] rounded-lg text-[#0F172A]"
                     />
                     <button
                       onClick={() => handleEditSave(m)}
-                      className="px-3 py-1.5 text-xs bg-[#F1F5F9] text-[#080C14] rounded-lg"
+                      className="px-3 py-1.5 text-xs bg-[#4F46E5] text-white rounded-lg"
                     >
                       저장
                     </button>
                     <button
                       onClick={() => setEditingId(null)}
-                      className="px-2 py-1.5 text-xs text-[#94A3B8]"
+                      className="px-2 py-1.5 text-xs text-[#475569]"
                     >
                       취소
                     </button>
@@ -1268,7 +1268,7 @@ export const ChatModule: React.FC<ChatModuleProps> = ({
                 ) : (
                   <p
                     className={`text-sm leading-relaxed break-words ${
-                      m.deleted ? 'text-[#64748B] italic' : 'text-[#E2E8F0]'
+                      m.deleted ? 'text-[#64748B] italic' : 'text-[#0F172A]'
                     }`}
                   >
                     {m.content}
@@ -1296,8 +1296,8 @@ export const ChatModule: React.FC<ChatModuleProps> = ({
                           onClick={() => handleReact(m, emoji)}
                           className={`text-xs px-2 py-0.5 rounded tabular-nums ${
                             users.includes(userId)
-                              ? 'bg-[#6366F1]/25 text-[#A5B4FC] border border-[#6366F1]/50'
-                              : 'bg-[#19243A] text-[#CBD5E1] hover:bg-[#24344E]'
+                              ? 'bg-[#4F46E5]/25 text-[#4338CA] border border-[#4F46E5]/50'
+                              : 'bg-[#E2E8F0] text-[#334155] hover:bg-[#CBD5E1]'
                           }`}
                         >
                           {emoji} {users.length}
@@ -1308,14 +1308,14 @@ export const ChatModule: React.FC<ChatModuleProps> = ({
                         <button
                           key={emoji}
                           onClick={() => handleReact(m, emoji)}
-                          className="text-xs px-1.5 py-0.5 rounded hover:bg-[#172033]"
+                          className="text-xs px-1.5 py-0.5 rounded hover:bg-[#EEF2F7]"
                         >
                           {emoji}
                         </button>
                       ))}
                       <button
                         onClick={() => setReplyTo(m)}
-                        className="p-1 text-[#94A3B8] hover:text-white"
+                        className="p-1 text-[#475569] hover:text-[#0F172A]"
                         title="답장"
                       >
                         <Reply className="w-3.5 h-3.5" />
@@ -1326,7 +1326,7 @@ export const ChatModule: React.FC<ChatModuleProps> = ({
                             setEditingId(m.id);
                             setEditDraft(m.content);
                           }}
-                          className="p-1 text-[#94A3B8] hover:text-white"
+                          className="p-1 text-[#475569] hover:text-[#0F172A]"
                           title="수정"
                         >
                           <Edit3 className="w-3.5 h-3.5" />
@@ -1335,7 +1335,7 @@ export const ChatModule: React.FC<ChatModuleProps> = ({
                       {(m.senderId === userId || isAdmin) && (
                         <button
                           onClick={() => handleDeleteMessage(m)}
-                          className="p-1 text-[#94A3B8] hover:text-red-400"
+                          className="p-1 text-[#475569] hover:text-red-700"
                           title="삭제"
                         >
                           <Trash2 className="w-3.5 h-3.5" />
@@ -1351,19 +1351,19 @@ export const ChatModule: React.FC<ChatModuleProps> = ({
         </div>
 
         {/* Composer */}
-        <form onSubmit={handleSend} className="p-4 border-t border-[#1F2D45] space-y-2.5">
+        <form onSubmit={handleSend} className="p-4 border-t border-[#E2E8F0] space-y-2.5">
           {replyTo && (
-            <div className="flex items-center justify-between text-xs text-[#CBD5E1] bg-[#0B111E] px-3 py-1.5 rounded-lg">
+            <div className="flex items-center justify-between text-xs text-[#334155] bg-[#FFFFFF] px-3 py-1.5 rounded-lg">
               <span className="truncate">답장 대상: {replyTo.senderName} — {replyTo.content}</span>
-              <button type="button" onClick={() => setReplyTo(null)} className="text-[#818CF8] ml-2 shrink-0">
+              <button type="button" onClick={() => setReplyTo(null)} className="text-[#4F46E5] ml-2 shrink-0">
                 취소
               </button>
             </div>
           )}
 
           {isRecording && (
-            <div className="flex items-center justify-between gap-3 bg-red-950/50 border border-red-800/70 px-3.5 py-2.5 rounded-xl">
-              <div className="flex items-center gap-2 text-xs text-red-200 tabular-nums">
+            <div className="flex items-center justify-between gap-3 bg-red-50 border border-red-200 px-3.5 py-2.5 rounded-xl">
+              <div className="flex items-center gap-2 text-xs text-red-700 tabular-nums">
                 <span className="w-2.5 h-2.5 rounded-full bg-red-500 animate-pulse" />
                 녹음 중 {formatDuration(recordSeconds)} / {formatDuration(MAX_VOICE_SECONDS)}
               </div>
@@ -1371,7 +1371,7 @@ export const ChatModule: React.FC<ChatModuleProps> = ({
                 <button
                   type="button"
                   onClick={() => stopRecordingInternal(true)}
-                  className="px-2.5 py-1 text-xs rounded-lg bg-[#0B111E] text-[#CBD5E1] hover:text-white"
+                  className="px-2.5 py-1 text-xs rounded-lg bg-[#FFFFFF] text-[#334155] hover:text-[#0F172A]"
                 >
                   취소
                 </button>
@@ -1388,9 +1388,9 @@ export const ChatModule: React.FC<ChatModuleProps> = ({
           )}
 
           {pendingAttachment && !isRecording && (
-            <div className="bg-[#0B111E] border border-[#23324B] rounded-xl p-3 space-y-2">
+            <div className="bg-[#FFFFFF] border border-[#CBD5E1] rounded-xl p-3 space-y-2">
               <div className="flex items-center justify-between gap-2 text-xs">
-                <span className="text-[#818CF8] truncate">
+                <span className="text-[#4F46E5] truncate">
                   전송 대기 ({pendingAttachment.kind}) · {pendingAttachment.name} ·{' '}
                   {formatFileSize(pendingAttachment.sizeBytes)}
                   {pendingAttachment.durationSec ? ` · ${formatDuration(pendingAttachment.durationSec)}` : ''}
@@ -1401,7 +1401,7 @@ export const ChatModule: React.FC<ChatModuleProps> = ({
                     setPendingAttachment(null);
                     if (fileInputRef.current) fileInputRef.current.value = '';
                   }}
-                  className="text-[#94A3B8] hover:text-white shrink-0"
+                  className="text-[#475569] hover:text-[#0F172A] shrink-0"
                 >
                   제거
                 </button>
@@ -1410,7 +1410,7 @@ export const ChatModule: React.FC<ChatModuleProps> = ({
                 <img
                   src={pendingAttachment.previewUrl}
                   alt={pendingAttachment.name}
-                  className="max-h-36 rounded-lg object-contain border border-[#1F2D45]"
+                  className="max-h-36 rounded-lg object-contain border border-[#E2E8F0]"
                 />
               )}
               {pendingAttachment.kind === 'voice' && (
@@ -1423,7 +1423,7 @@ export const ChatModule: React.FC<ChatModuleProps> = ({
           )}
 
           {uploadStatus && (
-            <div className="flex items-center gap-2 text-xs text-[#818CF8] px-1">
+            <div className="flex items-center gap-2 text-xs text-[#4F46E5] px-1">
               <Loader2 className="w-3.5 h-3.5 animate-spin" />
               <span>{uploadStatus}</span>
             </div>
@@ -1431,7 +1431,7 @@ export const ChatModule: React.FC<ChatModuleProps> = ({
 
           <div className="flex items-center gap-2">
             <label
-              className="p-2.5 rounded-lg bg-[#080C14] border border-[#23324B] text-[#94A3B8] hover:text-white cursor-pointer shrink-0"
+              className="p-2.5 rounded-lg bg-[#F4F6FA] border border-[#CBD5E1] text-[#475569] hover:text-[#0F172A] cursor-pointer shrink-0"
               title="사진/동영상/오디오/파일 업로드 (최대 3.5MB)"
             >
               <Paperclip className="w-4 h-4" />
@@ -1447,8 +1447,8 @@ export const ChatModule: React.FC<ChatModuleProps> = ({
               onClick={isRecording ? () => stopRecordingInternal(false) : handleStartRecording}
               className={`p-2.5 rounded-lg border shrink-0 transition-colors ${
                 isRecording
-                  ? 'bg-red-600/20 border-red-500 text-red-400'
-                  : 'bg-[#080C14] border-[#23324B] text-[#94A3B8] hover:text-white'
+                  ? 'bg-red-50 border-red-400 text-red-700'
+                  : 'bg-[#F4F6FA] border-[#CBD5E1] text-[#475569] hover:text-[#0F172A]'
               }`}
               title={isRecording ? '녹음 완료' : '음성 메시지 녹음'}
             >
@@ -1463,12 +1463,12 @@ export const ChatModule: React.FC<ChatModuleProps> = ({
                   ? '메시지를 입력하세요...'
                   : '로그인 후 채팅에 참여할 수 있습니다.'
               }
-              className="flex-1 min-w-0 px-3.5 py-2.5 text-sm bg-[#080C14] border border-[#23324B] rounded-lg text-white focus:outline-none focus:border-[#818CF8]"
+              className="flex-1 min-w-0 px-3.5 py-2.5 text-sm bg-[#F4F6FA] border border-[#CBD5E1] rounded-lg text-[#0F172A] focus:outline-none focus:border-[#4F46E5]"
             />
             <button
               type="submit"
               disabled={sending || isRecording}
-              className="inline-flex items-center gap-1.5 px-4 py-2.5 text-sm font-medium bg-[#F1F5F9] text-[#080C14] rounded-lg hover:bg-white shrink-0 disabled:opacity-60"
+              className="inline-flex items-center gap-1.5 px-4 py-2.5 text-sm font-medium bg-[#4F46E5] text-white rounded-lg hover:bg-[#4338CA] shrink-0 disabled:opacity-60"
             >
               {sending ? <Loader2 className="w-4 h-4 animate-spin" /> : <Send className="w-4 h-4" />}
               전송
@@ -1478,16 +1478,16 @@ export const ChatModule: React.FC<ChatModuleProps> = ({
       </section>
 
       {/* Right: Online Presence & Persisted Friends */}
-      <aside className="bg-[#0F1623] border border-[#1F2D45] rounded-xl p-4 space-y-5">
+      <aside className="bg-[#FFFFFF] border border-[#E2E8F0] rounded-xl p-4 space-y-5">
         {isSignedIn && (
-          <div className="bg-[#0B111E] border border-[#1F2D45] rounded-lg p-2.5 space-y-1">
-            <p className="text-[11px] text-[#94A3B8]">내 채팅 ID (친구 추가용)</p>
+          <div className="bg-[#FFFFFF] border border-[#E2E8F0] rounded-lg p-2.5 space-y-1">
+            <p className="text-[11px] text-[#475569]">내 채팅 ID (친구 추가용)</p>
             <div className="flex items-center justify-between gap-2">
-              <span className="text-[11px] font-mono text-[#E2E8F0] truncate">{userId}</span>
+              <span className="text-[11px] font-mono text-[#0F172A] truncate">{userId}</span>
               <button
                 type="button"
                 onClick={handleCopyMyId}
-                className="p-1 rounded text-[#818CF8] hover:text-[#A5B4FC] shrink-0"
+                className="p-1 rounded text-[#4F46E5] hover:text-[#4338CA] shrink-0"
                 title="ID 복사"
               >
                 {copiedId ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
@@ -1497,8 +1497,8 @@ export const ChatModule: React.FC<ChatModuleProps> = ({
         )}
 
         <div>
-          <div className="flex items-center gap-2 text-sm font-semibold text-[#F1F5F9] mb-3">
-            <Users className="w-4 h-4 text-[#818CF8]" />
+          <div className="flex items-center gap-2 text-sm font-semibold text-[#0F172A] mb-3">
+            <Users className="w-4 h-4 text-[#4F46E5]" />
             접속 중 ({presence.length})
           </div>
           {presence.length === 0 ? (
@@ -1506,7 +1506,7 @@ export const ChatModule: React.FC<ChatModuleProps> = ({
           ) : (
             <ul className="space-y-2">
               {presence.slice(0, 15).map((p) => (
-                <li key={p.uid} className="flex items-center justify-between gap-2 text-xs text-[#CBD5E1]">
+                <li key={p.uid} className="flex items-center justify-between gap-2 text-xs text-[#334155]">
                   <span className="flex items-center gap-1.5 min-w-0">
                     <span className="w-2 h-2 rounded-full bg-emerald-400 shrink-0" />
                     <span className="truncate">{p.name}</span>
@@ -1515,7 +1515,7 @@ export const ChatModule: React.FC<ChatModuleProps> = ({
                     <button
                       type="button"
                       onClick={() => handleAddFriend(p.uid, p.name)}
-                      className="text-[10px] text-[#818CF8] hover:text-[#A5B4FC] shrink-0"
+                      className="text-[10px] text-[#4F46E5] hover:text-[#4338CA] shrink-0"
                     >
                       +친구
                     </button>
@@ -1526,26 +1526,26 @@ export const ChatModule: React.FC<ChatModuleProps> = ({
           )}
         </div>
 
-        <div className="border-t border-[#1F2D45] pt-4 space-y-2.5">
-          <p className="text-sm font-semibold text-[#F1F5F9]">친구 목록 ({friends.length})</p>
+        <div className="border-t border-[#E2E8F0] pt-4 space-y-2.5">
+          <p className="text-sm font-semibold text-[#0F172A]">친구 목록 ({friends.length})</p>
           <div className="space-y-1.5">
             <input
               value={friendUidInput}
               onChange={(e) => setFriendUidInput(e.target.value)}
               placeholder="친구 ID 붙여넣기"
-              className="w-full px-2.5 py-1.5 text-xs bg-[#080C14] border border-[#23324B] rounded-lg text-white"
+              className="w-full px-2.5 py-1.5 text-xs bg-[#F4F6FA] border border-[#CBD5E1] rounded-lg text-[#0F172A]"
             />
             <div className="flex gap-1.5">
               <input
                 value={friendNameInput}
                 onChange={(e) => setFriendNameInput(e.target.value)}
                 placeholder="표시 이름"
-                className="flex-1 min-w-0 px-2.5 py-1.5 text-xs bg-[#080C14] border border-[#23324B] rounded-lg text-white"
+                className="flex-1 min-w-0 px-2.5 py-1.5 text-xs bg-[#F4F6FA] border border-[#CBD5E1] rounded-lg text-[#0F172A]"
               />
               <button
                 type="button"
                 onClick={() => handleAddFriend(friendUidInput, friendNameInput)}
-                className="p-1.5 rounded-lg bg-[#172033] text-[#E5E7EB] hover:bg-[#24344E] shrink-0"
+                className="p-1.5 rounded-lg bg-[#EEF2F7] text-[#0F172A] hover:bg-[#CBD5E1] shrink-0"
                 title="친구 추가"
               >
                 <UserPlus className="w-3.5 h-3.5" />
@@ -1560,13 +1560,13 @@ export const ChatModule: React.FC<ChatModuleProps> = ({
           ) : (
             <ul className="space-y-2">
               {friends.map((f) => (
-                <li key={f.friendUid} className="flex items-center justify-between gap-2 text-xs text-[#CBD5E1]">
+                <li key={f.friendUid} className="flex items-center justify-between gap-2 text-xs text-[#334155]">
                   <span className="truncate">{f.friendName}</span>
                   <div className="flex items-center gap-1.5 shrink-0">
                     <button
                       type="button"
                       onClick={() => handleStartDm(f)}
-                      className="p-1 text-[#818CF8] hover:text-[#A5B4FC]"
+                      className="p-1 text-[#4F46E5] hover:text-[#4338CA]"
                       title="1:1 대화 시작"
                     >
                       <MessageSquare className="w-3.5 h-3.5" />
@@ -1574,7 +1574,7 @@ export const ChatModule: React.FC<ChatModuleProps> = ({
                     <button
                       type="button"
                       onClick={() => handleRemoveFriend(f.friendUid)}
-                      className="text-[#64748B] hover:text-red-400"
+                      className="text-[#64748B] hover:text-red-700"
                     >
                       삭제
                     </button>

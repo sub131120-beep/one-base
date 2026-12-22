@@ -34,10 +34,10 @@ export const ProfileModule: React.FC<ProfileModuleProps> = ({
 
   if (!isSignedIn) {
     return (
-      <div className="bg-[#0F1623] border border-[#1F2D45] rounded-2xl p-10 text-center space-y-3">
-        <h1 className="text-xl font-semibold text-white">One.base Profile</h1>
-        <p className="text-sm text-[#94A3B8]">로그인하면 프로필, 배지, 칭호, 공개 범위, 활동 기록을 관리할 수 있습니다.</p>
-        <button onClick={onOpenAuth} className="px-5 py-2.5 text-sm font-medium bg-[#F1F5F9] text-[#080C14] rounded-lg">
+      <div className="bg-[#FFFFFF] border border-[#E2E8F0] rounded-2xl p-10 text-center space-y-3">
+        <h1 className="text-xl font-semibold text-[#0F172A]">One.base Profile</h1>
+        <p className="text-sm text-[#475569]">로그인하면 프로필, 배지, 칭호, 공개 범위, 활동 기록을 관리할 수 있습니다.</p>
+        <button onClick={onOpenAuth} className="px-5 py-2.5 text-sm font-medium bg-[#4F46E5] text-white rounded-lg">
           로그인 / 회원가입
         </button>
       </div>
@@ -100,15 +100,15 @@ export const ProfileModule: React.FC<ProfileModuleProps> = ({
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-semibold text-[#F1F5F9]">One.base Profile</h1>
-          <p className="text-sm text-[#94A3B8] mt-1">
+          <h1 className="text-2xl font-semibold text-[#0F172A]">One.base Profile</h1>
+          <p className="text-sm text-[#475569] mt-1">
             {email} · Lv.{wallet?.level ?? 1} · {(wallet?.points ?? 0).toLocaleString()} P
             {wallet?.activeTitle ? ` · 칭호: ${wallet.activeTitle}` : ''}
           </p>
         </div>
         <button
           onClick={() => signOut(auth).then(() => onNotify('로그아웃되었습니다.'))}
-          className="inline-flex items-center gap-2 px-4 py-2 text-sm bg-[#172033] text-[#E5E7EB] rounded-lg hover:bg-[#24344E]"
+          className="inline-flex items-center gap-2 px-4 py-2 text-sm bg-[#EEF2F7] text-[#0F172A] rounded-lg hover:bg-[#CBD5E1]"
         >
           <LogOut className="w-4 h-4" />
           로그아웃
@@ -116,23 +116,23 @@ export const ProfileModule: React.FC<ProfileModuleProps> = ({
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-[1fr_340px] gap-4">
-        <form onSubmit={handleSave} className="bg-[#0F1623] border border-[#1F2D45] rounded-xl p-6 space-y-4">
+        <form onSubmit={handleSave} className="bg-[#FFFFFF] border border-[#E2E8F0] rounded-xl p-6 space-y-4">
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <label className="space-y-1.5 text-xs text-[#CBD5E1]">
+            <label className="space-y-1.5 text-xs text-[#334155]">
               <span>닉네임</span>
               <input
                 value={nickname}
                 onChange={(e) => setNickname(e.target.value)}
                 required
-                className="w-full px-3.5 py-2.5 text-sm bg-[#080C14] border border-[#23324B] rounded-lg text-white"
+                className="w-full px-3.5 py-2.5 text-sm bg-[#F4F6FA] border border-[#CBD5E1] rounded-lg text-[#0F172A]"
               />
             </label>
-            <label className="space-y-1.5 text-xs text-[#CBD5E1]">
+            <label className="space-y-1.5 text-xs text-[#334155]">
               <span>계정 공개 범위</span>
               <select
                 value={visibility}
                 onChange={(e) => setVisibility(e.target.value as 'public' | 'friends' | 'private')}
-                className="w-full px-3.5 py-2.5 text-sm bg-[#080C14] border border-[#23324B] rounded-lg text-white"
+                className="w-full px-3.5 py-2.5 text-sm bg-[#F4F6FA] border border-[#CBD5E1] rounded-lg text-[#0F172A]"
               >
                 <option value="public">전체 공개</option>
                 <option value="friends">친구 공개</option>
@@ -140,22 +140,22 @@ export const ProfileModule: React.FC<ProfileModuleProps> = ({
               </select>
             </label>
           </div>
-          <label className="block space-y-1.5 text-xs text-[#CBD5E1]">
+          <label className="block space-y-1.5 text-xs text-[#334155]">
             <span>자기소개</span>
             <textarea
               value={bio}
               onChange={(e) => setBio(e.target.value)}
               rows={3}
               placeholder="자신을 소개해 주세요"
-              className="w-full px-3.5 py-2.5 text-sm bg-[#080C14] border border-[#23324B] rounded-lg text-white"
+              className="w-full px-3.5 py-2.5 text-sm bg-[#F4F6FA] border border-[#CBD5E1] rounded-lg text-[#0F172A]"
             />
           </label>
-          <label className="block space-y-1.5 text-xs text-[#CBD5E1]">
+          <label className="block space-y-1.5 text-xs text-[#334155]">
             <span>프로필 테마</span>
             <select
               value={themePreset}
               onChange={(e) => setThemePreset(e.target.value as 'obsidian' | 'slate' | 'bronze')}
-              className="w-full px-3.5 py-2.5 text-sm bg-[#080C14] border border-[#23324B] rounded-lg text-white"
+              className="w-full px-3.5 py-2.5 text-sm bg-[#F4F6FA] border border-[#CBD5E1] rounded-lg text-[#0F172A]"
             >
               <option value="obsidian">옵시디언</option>
               <option value="slate">슬레이트</option>
@@ -163,19 +163,19 @@ export const ProfileModule: React.FC<ProfileModuleProps> = ({
             </select>
           </label>
 
-          <div className="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-[#1F2D45]">
+          <div className="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-[#E2E8F0]">
             <div className="flex items-center gap-3">
               <button
                 type="button"
                 onClick={handlePasswordReset}
-                className="text-xs text-[#9CA3AF] hover:text-white"
+                className="text-xs text-[#475569] hover:text-[#0F172A]"
               >
                 비밀번호 재설정 메일
               </button>
               <button
                 type="button"
                 onClick={handleDeletionRequest}
-                className="inline-flex items-center gap-1 text-xs text-red-400 hover:text-red-300"
+                className="inline-flex items-center gap-1 text-xs text-red-700 hover:text-red-700"
               >
                 <Trash2 className="w-3.5 h-3.5" />
                 계정 삭제 요청
@@ -184,7 +184,7 @@ export const ProfileModule: React.FC<ProfileModuleProps> = ({
             <button
               type="submit"
               disabled={saving}
-              className="inline-flex items-center gap-1.5 px-4 py-2 text-sm font-medium bg-[#F1F5F9] text-[#080C14] rounded-lg hover:bg-white"
+              className="inline-flex items-center gap-1.5 px-4 py-2 text-sm font-medium bg-[#4F46E5] text-white rounded-lg hover:bg-[#4338CA]"
             >
               <Save className="w-4 h-4" />
               {saving ? '저장 중...' : '저장'}
@@ -193,31 +193,31 @@ export const ProfileModule: React.FC<ProfileModuleProps> = ({
         </form>
 
         <aside className="space-y-4">
-          <div className="bg-[#0F1623] border border-[#1F2D45] rounded-xl p-5 space-y-3">
-            <h2 className="text-sm font-semibold text-white flex items-center gap-2">
-              <Award className="w-4 h-4 text-[#818CF8]" />
+          <div className="bg-[#FFFFFF] border border-[#E2E8F0] rounded-xl p-5 space-y-3">
+            <h2 className="text-sm font-semibold text-[#0F172A] flex items-center gap-2">
+              <Award className="w-4 h-4 text-[#4F46E5]" />
               보유 배지
             </h2>
             {wallet && wallet.badges.length > 0 ? (
               <div className="space-y-1.5">
                 {wallet.badges.map((b) => (
-                  <p key={b} className="text-xs text-[#E5E7EB]">
+                  <p key={b} className="text-xs text-[#0F172A]">
                     · {b}
                   </p>
                 ))}
               </div>
             ) : (
-              <p className="text-xs text-[#94A3B8]">이벤트나 포인트 상점에서 배지를 획득해 보세요.</p>
+              <p className="text-xs text-[#475569]">이벤트나 포인트 상점에서 배지를 획득해 보세요.</p>
             )}
           </div>
 
-          <div className="bg-[#0F1623] border border-[#1F2D45] rounded-xl p-5 space-y-3">
-            <h2 className="text-sm font-semibold text-white">최근 활동 기록</h2>
+          <div className="bg-[#FFFFFF] border border-[#E2E8F0] rounded-xl p-5 space-y-3">
+            <h2 className="text-sm font-semibold text-[#0F172A]">최근 활동 기록</h2>
             <div className="space-y-2 max-h-60 overflow-y-auto">
               {(wallet?.activity || []).slice(0, 10).map((a) => (
                 <div key={a.id} className="text-xs">
-                  <p className="text-[#D1D5DB]">{a.text}</p>
-                  <p className="text-[#6B7280] tabular-nums">{formatKoreanDate(a.createdAt)}</p>
+                  <p className="text-[#334155]">{a.text}</p>
+                  <p className="text-[#64748B] tabular-nums">{formatKoreanDate(a.createdAt)}</p>
                 </div>
               ))}
             </div>

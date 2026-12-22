@@ -116,11 +116,11 @@ export const AdminAuthGate: React.FC<AdminGateProps> = ({
 
   if (!isSignedIn) {
     return (
-      <div className="bg-[#0F1623] border border-[#1F2D45] rounded-2xl p-10 text-center space-y-3">
-        <Shield className="w-7 h-7 text-[#818CF8] mx-auto" />
-        <h1 className="text-xl font-semibold text-white">관리자 인증 필요</h1>
-        <p className="text-sm text-[#94A3B8]">먼저 이메일/Google 계정으로 로그인한 뒤 관리자 권한을 확인하세요.</p>
-        <button onClick={onOpenAuth} className="px-5 py-2.5 text-sm font-medium bg-[#6366F1] text-white rounded-lg">
+      <div className="bg-[#FFFFFF] border border-[#E2E8F0] rounded-2xl p-10 text-center space-y-3">
+        <Shield className="w-7 h-7 text-[#4F46E5] mx-auto" />
+        <h1 className="text-xl font-semibold text-[#0F172A]">관리자 인증 필요</h1>
+        <p className="text-sm text-[#475569]">먼저 이메일/Google 계정으로 로그인한 뒤 관리자 권한을 확인하세요.</p>
+        <button onClick={onOpenAuth} className="px-5 py-2.5 text-sm font-medium bg-[#4F46E5] text-white rounded-lg">
           로그인하기
         </button>
       </div>
@@ -168,44 +168,44 @@ export const AdminAuthGate: React.FC<AdminGateProps> = ({
 
   if (staticMode) {
     return (
-      <div className="max-w-md mx-auto bg-[#0F1623] border border-[#1F2D45] rounded-2xl p-6 space-y-5">
+      <div className="max-w-md mx-auto bg-[#FFFFFF] border border-[#E2E8F0] rounded-2xl p-6 space-y-5">
         <div className="space-y-1.5">
-          <h1 className="text-lg font-semibold text-white flex items-center gap-2">
-            <ShieldCheck className="w-4 h-4 text-[#818CF8]" />
+          <h1 className="text-lg font-semibold text-[#0F172A] flex items-center gap-2">
+            <ShieldCheck className="w-4 h-4 text-[#4F46E5]" />
             Firebase 관리자 인증
           </h1>
-          <p className="text-xs text-[#94A3B8] leading-relaxed">
+          <p className="text-xs text-[#475569] leading-relaxed">
             현재 정적 배포 환경에서는 Firebase 계정 및 Firestore 보안 규칙으로 관리자 권한을 직접 검증합니다.
           </p>
         </div>
         {checking ? (
-          <p className="text-xs text-[#94A3B8]">관리자 권한 확인 중...</p>
+          <p className="text-xs text-[#475569]">관리자 권한 확인 중...</p>
         ) : !emailVerified ? (
-          <p className="text-xs text-amber-300 leading-relaxed">
-            계정 <span className="text-white">{email}</span>의 이메일 인증이 완료되지 않았습니다. Google 로그인을 사용하거나 인증 메일을 먼저 확인해 주세요.
+          <p className="text-xs text-amber-700 leading-relaxed">
+            계정 <span className="text-[#0F172A]">{email}</span>의 이메일 인증이 완료되지 않았습니다. Google 로그인을 사용하거나 인증 메일을 먼저 확인해 주세요.
           </p>
         ) : firebaseAdminAllowed ? (
           <div className="space-y-3">
-            <div className="bg-[#080C14] border border-[#1F2D45] rounded-lg px-3.5 py-2.5 text-xs text-[#CBD5E1]">
-              확인된 관리자 계정: <span className="text-white font-medium">{email}</span>
+            <div className="bg-[#F4F6FA] border border-[#E2E8F0] rounded-lg px-3.5 py-2.5 text-xs text-[#334155]">
+              확인된 관리자 계정: <span className="text-[#0F172A] font-medium">{email}</span>
             </div>
-            {error && <p className="text-xs text-red-400">{error}</p>}
+            {error && <p className="text-xs text-red-700">{error}</p>}
             <button
               onClick={handleFirebaseAdminEnter}
-              className="w-full py-2.5 text-sm font-medium bg-[#6366F1] text-white rounded-lg hover:bg-[#4F46E5]"
+              className="w-full py-2.5 text-sm font-medium bg-[#4F46E5] text-white rounded-lg hover:bg-[#4338CA]"
             >
               관리자 콘솔 진입
             </button>
           </div>
         ) : (
           <div className="space-y-3">
-            <p className="text-xs text-red-300 leading-relaxed">
-              계정 <span className="text-white">{email}</span>에는 관리자 권한이 없습니다.{' '}
-              <span className="text-white">{BOOTSTRAP_ADMIN_EMAIL}</span> 또는 등록된 관리자 계정으로 로그인해 주세요.
+            <p className="text-xs text-red-700 leading-relaxed">
+              계정 <span className="text-[#0F172A]">{email}</span>에는 관리자 권한이 없습니다.{' '}
+              <span className="text-[#0F172A]">{BOOTSTRAP_ADMIN_EMAIL}</span> 또는 등록된 관리자 계정으로 로그인해 주세요.
             </p>
             <button
               onClick={onOpenAuth}
-              className="w-full py-2.5 text-sm font-medium bg-[#172033] text-white rounded-lg hover:bg-[#1F2D45]"
+              className="w-full py-2.5 text-sm font-medium bg-[#EEF2F7] text-[#0F172A] rounded-lg hover:bg-[#E2E8F0]"
             >
               다른 계정으로 로그인
             </button>
@@ -216,20 +216,20 @@ export const AdminAuthGate: React.FC<AdminGateProps> = ({
   }
 
   return (
-    <div className="max-w-md mx-auto bg-[#0F1623] border border-[#1F2D45] rounded-2xl p-6 space-y-5">
+    <div className="max-w-md mx-auto bg-[#FFFFFF] border border-[#E2E8F0] rounded-2xl p-6 space-y-5">
       <div className="space-y-1">
-        <h1 className="text-lg font-semibold text-white flex items-center gap-2">
-          <Lock className="w-4 h-4 text-[#818CF8]" />
+        <h1 className="text-lg font-semibold text-[#0F172A] flex items-center gap-2">
+          <Lock className="w-4 h-4 text-[#4F46E5]" />
           {setupRequired ? '최초 관리자 인증 코드 설정' : '관리자 인증 코드 확인'}
         </h1>
-        <p className="text-xs text-[#94A3B8] leading-relaxed">
+        <p className="text-xs text-[#475569] leading-relaxed">
           {setupRequired
             ? '현재 서버 환경변수(ONEBASE_ADMIN_CODE)가 비어 있습니다. 최초 관리자 인증 코드를 안전하게 등록(scrypt 해시 저장)하세요.'
             : `계정 ${email}의 관리자 권한을 서버에서 검증합니다.`}
         </p>
       </div>
       {checking ? (
-        <p className="text-xs text-[#94A3B8]">상태 확인 중...</p>
+        <p className="text-xs text-[#475569]">상태 확인 중...</p>
       ) : (
         <form onSubmit={handleSubmit} className="space-y-3">
           <input
@@ -238,12 +238,12 @@ export const AdminAuthGate: React.FC<AdminGateProps> = ({
             onChange={(e) => setCode(e.target.value)}
             placeholder={setupRequired ? '새 관리자 코드 (6자 이상)' : '관리자 인증 코드 입력'}
             required
-            className="w-full px-3.5 py-2.5 text-sm bg-[#080C14] border border-[#23324B] rounded-lg text-white"
+            className="w-full px-3.5 py-2.5 text-sm bg-[#F4F6FA] border border-[#CBD5E1] rounded-lg text-[#0F172A]"
           />
-          {error && <p className="text-xs text-red-400">{error}</p>}
+          {error && <p className="text-xs text-red-700">{error}</p>}
           <button
             type="submit"
-            className="w-full py-2.5 text-sm font-medium bg-[#6366F1] text-white rounded-lg hover:bg-[#4F46E5]"
+            className="w-full py-2.5 text-sm font-medium bg-[#4F46E5] text-white rounded-lg hover:bg-[#4338CA]"
           >
             {setupRequired ? '코드 등록 및 관리자 진입' : '서버 검증 및 진입'}
           </button>
@@ -577,10 +577,10 @@ export const AdminConsoleView: React.FC<{
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-semibold text-white">One.base Admin</h1>
-          <p className="text-sm text-[#94A3B8] mt-1">기존 게시물 삭제, 다운로드 카테고리 관리, 사용자 및 공지를 통합 제어합니다.</p>
+          <h1 className="text-2xl font-semibold text-[#0F172A]">One.base Admin</h1>
+          <p className="text-sm text-[#475569] mt-1">기존 게시물 삭제, 다운로드 카테고리 관리, 사용자 및 공지를 통합 제어합니다.</p>
         </div>
-        <button onClick={onLogoutAdmin} className="px-3.5 py-2 text-xs bg-[#172033] text-[#F1F5F9] rounded-lg hover:bg-[#1F2D45]">
+        <button onClick={onLogoutAdmin} className="px-3.5 py-2 text-xs bg-[#EEF2F7] text-[#0F172A] rounded-lg hover:bg-[#E2E8F0]">
           관리자 세션 잠금
         </button>
       </div>
@@ -600,36 +600,36 @@ export const AdminConsoleView: React.FC<{
               { label: '채팅 메시지', value: data?.messagesCount ?? 0 },
             ]
         ).map((k) => (
-          <div key={k.label} className="bg-[#0F1623] border border-[#1F2D45] rounded-xl p-4">
-            <p className="text-xs text-[#94A3B8]">{k.label}</p>
-            <p className="text-2xl font-semibold tabular-nums text-white mt-1">{k.value}</p>
+          <div key={k.label} className="bg-[#FFFFFF] border border-[#E2E8F0] rounded-xl p-4">
+            <p className="text-xs text-[#475569]">{k.label}</p>
+            <p className="text-2xl font-semibold tabular-nums text-[#0F172A] mt-1">{k.value}</p>
           </div>
         ))}
       </div>
 
       {isFirebaseMode && (
-        <div className="bg-[#0F1623] border border-[#2E4160] rounded-xl px-4 py-3 text-xs text-[#CBD5E1]">
+        <div className="bg-[#FFFFFF] border border-[#CBD5E1] rounded-xl px-4 py-3 text-xs text-[#334155]">
           현재 정적 배포(Firebase 직결) 모드로 동작 중입니다. 커뮤니티 게시물·공지·신고·채팅 채널·회원 프로필/관리자 권한 관리는 실시간으로 저장되며, 다운로드 카테고리·이벤트 서버 관리는 백엔드 서버 연결 시 활성화됩니다.
         </div>
       )}
 
       {!isFirebaseMode && (
-        <section className="bg-[#0F1623] border border-[#1F2D45] rounded-xl p-5 space-y-4">
+        <section className="bg-[#FFFFFF] border border-[#E2E8F0] rounded-xl p-5 space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div>
-              <h2 className="text-sm font-semibold text-white">다운로드 카테고리 관리</h2>
-              <p className="text-xs text-[#94A3B8] mt-0.5">추가하거나 삭제한 카테고리는 Download Center에 즉시 반영됩니다.</p>
+              <h2 className="text-sm font-semibold text-[#0F172A]">다운로드 카테고리 관리</h2>
+              <p className="text-xs text-[#475569] mt-0.5">추가하거나 삭제한 카테고리는 Download Center에 즉시 반영됩니다.</p>
             </div>
             <form onSubmit={handleAddCategory} className="flex items-center gap-2">
               <input
                 value={newCategory}
                 onChange={(e) => setNewCategory(e.target.value)}
                 placeholder="새 카테고리 이름"
-                className="px-3 py-1.5 text-xs bg-[#080C14] border border-[#23324B] rounded-lg text-white w-44"
+                className="px-3 py-1.5 text-xs bg-[#F4F6FA] border border-[#CBD5E1] rounded-lg text-[#0F172A] w-44"
               />
               <button
                 type="submit"
-                className="inline-flex items-center gap-1 px-3 py-1.5 text-xs font-medium bg-[#6366F1] text-white rounded-lg hover:bg-[#4F46E5]"
+                className="inline-flex items-center gap-1 px-3 py-1.5 text-xs font-medium bg-[#4F46E5] text-white rounded-lg hover:bg-[#4338CA]"
               >
                 <Plus className="w-3.5 h-3.5" />
                 추가
@@ -638,11 +638,11 @@ export const AdminConsoleView: React.FC<{
           </div>
           <div className="flex flex-wrap gap-2">
             {(data?.downloadCategories || []).map((cat) => (
-              <div key={cat} className="inline-flex items-center gap-2 px-3 py-1.5 bg-[#080C14] border border-[#23324B] rounded-lg text-xs text-[#F1F5F9]">
+              <div key={cat} className="inline-flex items-center gap-2 px-3 py-1.5 bg-[#F4F6FA] border border-[#CBD5E1] rounded-lg text-xs text-[#0F172A]">
                 <span>{cat}</span>
                 <button
                   onClick={() => handleDeleteCategory(cat)}
-                  className="text-[#94A3B8] hover:text-red-400"
+                  className="text-[#475569] hover:text-red-700"
                   title={`${cat} 삭제`}
                 >
                   <Trash2 className="w-3.5 h-3.5" />
@@ -655,21 +655,21 @@ export const AdminConsoleView: React.FC<{
 
       {/* Existing Content Deletion Management */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-        <section className="bg-[#0F1623] border border-[#1F2D45] rounded-xl p-5 space-y-3">
-          <h2 className="text-sm font-semibold text-white">기존 커뮤니티 게시물 관리</h2>
+        <section className="bg-[#FFFFFF] border border-[#E2E8F0] rounded-xl p-5 space-y-3">
+          <h2 className="text-sm font-semibold text-[#0F172A]">기존 커뮤니티 게시물 관리</h2>
           {communityPosts.length === 0 ? (
-            <p className="text-xs text-[#94A3B8]">등록된 커뮤니티 게시물이 없습니다.</p>
+            <p className="text-xs text-[#475569]">등록된 커뮤니티 게시물이 없습니다.</p>
           ) : (
-            <div className="divide-y divide-[#1F2D45] max-h-56 overflow-y-auto">
+            <div className="divide-y divide-[#E2E8F0] max-h-56 overflow-y-auto">
               {communityPosts.map((p) => (
                 <div key={p.id} className="py-2.5 flex items-center justify-between gap-2 text-xs">
                   <div className="min-w-0">
-                    <p className="text-white truncate">{p.title}</p>
-                    <p className="text-[#94A3B8]">{p.board} · {p.authorName}</p>
+                    <p className="text-[#0F172A] truncate">{p.title}</p>
+                    <p className="text-[#475569]">{p.board} · {p.authorName}</p>
                   </div>
                   <button
                     onClick={() => handleDeletePost(p.id)}
-                    className="px-2.5 py-1 rounded bg-red-950/60 text-red-300 hover:bg-red-900/70 shrink-0"
+                    className="px-2.5 py-1 rounded bg-red-50 text-red-700 hover:bg-red-100 shrink-0"
                   >
                     삭제
                   </button>
@@ -680,15 +680,15 @@ export const AdminConsoleView: React.FC<{
         </section>
 
         {isFirebaseMode ? (
-          <section className="bg-[#0F1623] border border-[#1F2D45] rounded-xl p-5 space-y-3">
-            <h2 className="text-sm font-semibold text-white">채팅 채널 및 신고 관리</h2>
-            <div className="divide-y divide-[#1F2D45] max-h-56 overflow-y-auto text-xs">
+          <section className="bg-[#FFFFFF] border border-[#E2E8F0] rounded-xl p-5 space-y-3">
+            <h2 className="text-sm font-semibold text-[#0F172A]">채팅 채널 및 신고 관리</h2>
+            <div className="divide-y divide-[#E2E8F0] max-h-56 overflow-y-auto text-xs">
               {fbChannels.map((ch) => (
                 <div key={ch.id} className="py-2 flex items-center justify-between gap-2">
-                  <span className="text-[#E2E8F0] truncate">채널 · #{ch.name} ({ch.kind})</span>
+                  <span className="text-[#0F172A] truncate">채널 · #{ch.name} ({ch.kind})</span>
                   <button
                     onClick={() => handleDeleteChannel(ch.id)}
-                    className="px-2.5 py-1 rounded bg-red-950/60 text-red-300 shrink-0"
+                    className="px-2.5 py-1 rounded bg-red-50 text-red-700 shrink-0"
                   >
                     삭제
                   </button>
@@ -696,20 +696,20 @@ export const AdminConsoleView: React.FC<{
               ))}
               {fbReports.map((r) => (
                 <div key={r.id} className="py-2 flex items-center justify-between gap-2">
-                  <span className="text-[#E2E8F0] truncate">
+                  <span className="text-[#0F172A] truncate">
                     신고[{r.status}] · {r.targetType} · {r.reason}
                   </span>
                   {r.status === 'open' && (
                     <div className="flex gap-1 shrink-0">
                       <button
                         onClick={() => handleResolveReport(r.id, 'resolved')}
-                        className="px-2 py-1 rounded bg-[#172033] text-[#818CF8]"
+                        className="px-2 py-1 rounded bg-[#EEF2F7] text-[#4F46E5]"
                       >
                         처리
                       </button>
                       <button
                         onClick={() => handleResolveReport(r.id, 'dismissed')}
-                        className="px-2 py-1 rounded bg-[#172033] text-[#94A3B8]"
+                        className="px-2 py-1 rounded bg-[#EEF2F7] text-[#475569]"
                       >
                         기각
                       </button>
@@ -718,20 +718,20 @@ export const AdminConsoleView: React.FC<{
                 </div>
               ))}
               {fbChannels.length === 0 && fbReports.length === 0 && (
-                <p className="text-xs text-[#94A3B8] py-2">표시할 채널이나 신고가 없습니다.</p>
+                <p className="text-xs text-[#475569] py-2">표시할 채널이나 신고가 없습니다.</p>
               )}
             </div>
           </section>
         ) : (
-          <section className="bg-[#0F1623] border border-[#1F2D45] rounded-xl p-5 space-y-3">
-            <h2 className="text-sm font-semibold text-white">공지 · 다운로드 · 게임 · 이벤트 삭제</h2>
-            <div className="divide-y divide-[#1F2D45] max-h-56 overflow-y-auto text-xs">
+          <section className="bg-[#FFFFFF] border border-[#E2E8F0] rounded-xl p-5 space-y-3">
+            <h2 className="text-sm font-semibold text-[#0F172A]">공지 · 다운로드 · 게임 · 이벤트 삭제</h2>
+            <div className="divide-y divide-[#E2E8F0] max-h-56 overflow-y-auto text-xs">
               {(data?.notices || []).map((n) => (
                 <div key={n.id} className="py-2 flex items-center justify-between gap-2">
-                  <span className="text-[#E2E8F0] truncate">공지 · {n.title}</span>
+                  <span className="text-[#0F172A] truncate">공지 · {n.title}</span>
                   <button
                     onClick={() => handleDeleteServerContent('notices', n.id)}
-                    className="px-2.5 py-1 rounded bg-red-950/60 text-red-300 shrink-0"
+                    className="px-2.5 py-1 rounded bg-red-50 text-red-700 shrink-0"
                   >
                     삭제
                   </button>
@@ -739,10 +739,10 @@ export const AdminConsoleView: React.FC<{
               ))}
               {(data?.downloads || []).map((d) => (
                 <div key={d.id} className="py-2 flex items-center justify-between gap-2">
-                  <span className="text-[#E2E8F0] truncate">다운로드 · {d.name} ({d.category})</span>
+                  <span className="text-[#0F172A] truncate">다운로드 · {d.name} ({d.category})</span>
                   <button
                     onClick={() => handleDeleteServerContent('downloads', d.id)}
-                    className="px-2.5 py-1 rounded bg-red-950/60 text-red-300 shrink-0"
+                    className="px-2.5 py-1 rounded bg-red-50 text-red-700 shrink-0"
                   >
                     삭제
                   </button>
@@ -750,10 +750,10 @@ export const AdminConsoleView: React.FC<{
               ))}
               {(data?.games || []).map((g) => (
                 <div key={g.id} className="py-2 flex items-center justify-between gap-2">
-                  <span className="text-[#E2E8F0] truncate">게임 · {g.title}</span>
+                  <span className="text-[#0F172A] truncate">게임 · {g.title}</span>
                   <button
                     onClick={() => handleDeleteServerContent('games', g.id)}
-                    className="px-2.5 py-1 rounded bg-red-950/60 text-red-300 shrink-0"
+                    className="px-2.5 py-1 rounded bg-red-50 text-red-700 shrink-0"
                   >
                     삭제
                   </button>
@@ -761,10 +761,10 @@ export const AdminConsoleView: React.FC<{
               ))}
               {(data?.events || []).map((ev) => (
                 <div key={ev.id} className="py-2 flex items-center justify-between gap-2">
-                  <span className="text-[#E2E8F0] truncate">이벤트 · {ev.title}</span>
+                  <span className="text-[#0F172A] truncate">이벤트 · {ev.title}</span>
                   <button
                     onClick={() => handleDeleteServerContent('events', ev.id)}
-                    className="px-2.5 py-1 rounded bg-red-950/60 text-red-300 shrink-0"
+                    className="px-2.5 py-1 rounded bg-red-50 text-red-700 shrink-0"
                   >
                     삭제
                   </button>
@@ -776,14 +776,14 @@ export const AdminConsoleView: React.FC<{
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-        <form onSubmit={publishNotice} className="bg-[#0F1623] border border-[#1F2D45] rounded-xl p-5 space-y-3">
-          <h2 className="text-sm font-semibold text-white">전체 공지 발송</h2>
+        <form onSubmit={publishNotice} className="bg-[#FFFFFF] border border-[#E2E8F0] rounded-xl p-5 space-y-3">
+          <h2 className="text-sm font-semibold text-[#0F172A]">전체 공지 발송</h2>
           <input
             value={noticeTitle}
             onChange={(e) => setNoticeTitle(e.target.value)}
             placeholder="공지 제목"
             required
-            className="w-full px-3 py-2 text-sm bg-[#080C14] border border-[#23324B] rounded-lg text-white"
+            className="w-full px-3 py-2 text-sm bg-[#F4F6FA] border border-[#CBD5E1] rounded-lg text-[#0F172A]"
           />
           <textarea
             value={noticeBody}
@@ -791,38 +791,38 @@ export const AdminConsoleView: React.FC<{
             placeholder="공지 내용"
             required
             rows={2}
-            className="w-full px-3 py-2 text-sm bg-[#080C14] border border-[#23324B] rounded-lg text-white"
+            className="w-full px-3 py-2 text-sm bg-[#F4F6FA] border border-[#CBD5E1] rounded-lg text-[#0F172A]"
           />
-          <button type="submit" className="px-4 py-2 text-xs font-medium bg-[#6366F1] text-white rounded-lg">
+          <button type="submit" className="px-4 py-2 text-xs font-medium bg-[#4F46E5] text-white rounded-lg">
             공지 발행
           </button>
         </form>
 
         {isFirebaseMode ? (
-          <section className="bg-[#0F1623] border border-[#1F2D45] rounded-xl p-5 space-y-3">
-            <h2 className="text-sm font-semibold text-white">관리자 UID 권한 관리</h2>
+          <section className="bg-[#FFFFFF] border border-[#E2E8F0] rounded-xl p-5 space-y-3">
+            <h2 className="text-sm font-semibold text-[#0F172A]">관리자 UID 권한 관리</h2>
             <form onSubmit={handleAddAdmin} className="flex gap-2">
               <input
                 value={newAdminUid}
                 onChange={(e) => setNewAdminUid(e.target.value)}
                 placeholder="추가할 사용자 Firebase UID"
-                className="flex-1 px-3 py-2 text-xs bg-[#080C14] border border-[#23324B] rounded-lg text-white"
+                className="flex-1 px-3 py-2 text-xs bg-[#F4F6FA] border border-[#CBD5E1] rounded-lg text-[#0F172A]"
               />
-              <button type="submit" className="px-3.5 py-2 text-xs font-medium bg-[#6366F1] text-white rounded-lg">
+              <button type="submit" className="px-3.5 py-2 text-xs font-medium bg-[#4F46E5] text-white rounded-lg">
                 등록
               </button>
             </form>
-            <div className="divide-y divide-[#1F2D45] max-h-36 overflow-y-auto text-xs">
-              <div className="py-2 flex justify-between text-[#CBD5E1]">
+            <div className="divide-y divide-[#E2E8F0] max-h-36 overflow-y-auto text-xs">
+              <div className="py-2 flex justify-between text-[#334155]">
                 <span>기본 관리자 · {BOOTSTRAP_ADMIN_EMAIL}</span>
-                <span className="text-[#818CF8]">고정</span>
+                <span className="text-[#4F46E5]">고정</span>
               </div>
               {fbAdmins.map((a) => (
                 <div key={a.uid} className="py-2 flex items-center justify-between gap-2">
-                  <span className="text-[#E2E8F0] truncate">{a.uid}{a.note ? ` (${a.note})` : ''}</span>
+                  <span className="text-[#0F172A] truncate">{a.uid}{a.note ? ` (${a.note})` : ''}</span>
                   <button
                     onClick={() => handleRemoveAdmin(a.uid)}
-                    className="px-2 py-1 rounded bg-red-950/60 text-red-300 shrink-0"
+                    className="px-2 py-1 rounded bg-red-50 text-red-700 shrink-0"
                   >
                     해제
                   </button>
@@ -831,14 +831,14 @@ export const AdminConsoleView: React.FC<{
             </div>
           </section>
         ) : (
-          <form onSubmit={createEvent} className="bg-[#0F1623] border border-[#1F2D45] rounded-xl p-5 space-y-3">
-            <h2 className="text-sm font-semibold text-white">이벤트 생성</h2>
+          <form onSubmit={createEvent} className="bg-[#FFFFFF] border border-[#E2E8F0] rounded-xl p-5 space-y-3">
+            <h2 className="text-sm font-semibold text-[#0F172A]">이벤트 생성</h2>
             <input
               value={eventTitle}
               onChange={(e) => setEventTitle(e.target.value)}
               placeholder="이벤트 이름"
               required
-              className="w-full px-3 py-2 text-sm bg-[#080C14] border border-[#23324B] rounded-lg text-white"
+              className="w-full px-3 py-2 text-sm bg-[#F4F6FA] border border-[#CBD5E1] rounded-lg text-[#0F172A]"
             />
             <textarea
               value={eventDesc}
@@ -846,9 +846,9 @@ export const AdminConsoleView: React.FC<{
               placeholder="이벤트 설명"
               required
               rows={2}
-              className="w-full px-3 py-2 text-sm bg-[#080C14] border border-[#23324B] rounded-lg text-white"
+              className="w-full px-3 py-2 text-sm bg-[#F4F6FA] border border-[#CBD5E1] rounded-lg text-[#0F172A]"
             />
-            <button type="submit" className="px-4 py-2 text-xs font-medium bg-[#6366F1] text-white rounded-lg">
+            <button type="submit" className="px-4 py-2 text-xs font-medium bg-[#4F46E5] text-white rounded-lg">
               이벤트 등록
             </button>
           </form>
@@ -856,33 +856,33 @@ export const AdminConsoleView: React.FC<{
       </div>
 
       {/* User Management & Point Adjust */}
-      <section className="bg-[#0F1623] border border-[#1F2D45] rounded-xl p-5 space-y-4">
-        <h2 className="text-sm font-semibold text-white">사용자 관리 및 포인트 조정</h2>
+      <section className="bg-[#FFFFFF] border border-[#E2E8F0] rounded-xl p-5 space-y-4">
+        <h2 className="text-sm font-semibold text-[#0F172A]">사용자 관리 및 포인트 조정</h2>
         <form onSubmit={handleAdjustPoints} className="flex flex-wrap gap-2">
           <input
             value={adjustUid}
             onChange={(e) => setAdjustUid(e.target.value)}
             placeholder="대상 UID"
-            className="px-3 py-1.5 text-xs bg-[#080C14] border border-[#23324B] rounded-lg text-white flex-1 min-w-[160px]"
+            className="px-3 py-1.5 text-xs bg-[#F4F6FA] border border-[#CBD5E1] rounded-lg text-[#0F172A] flex-1 min-w-[160px]"
           />
           <input
             type="number"
             value={adjustAmount}
             onChange={(e) => setAdjustAmount(Number(e.target.value))}
-            className="px-3 py-1.5 text-xs bg-[#080C14] border border-[#23324B] rounded-lg text-white w-28"
+            className="px-3 py-1.5 text-xs bg-[#F4F6FA] border border-[#CBD5E1] rounded-lg text-[#0F172A] w-28"
           />
           <input
             value={adjustReason}
             onChange={(e) => setAdjustReason(e.target.value)}
             placeholder="사유"
-            className="px-3 py-1.5 text-xs bg-[#080C14] border border-[#23324B] rounded-lg text-white w-40"
+            className="px-3 py-1.5 text-xs bg-[#F4F6FA] border border-[#CBD5E1] rounded-lg text-[#0F172A] w-40"
           />
-          <button type="submit" className="px-3.5 py-1.5 text-xs font-medium bg-[#6366F1] text-white rounded-lg">
+          <button type="submit" className="px-3.5 py-1.5 text-xs font-medium bg-[#4F46E5] text-white rounded-lg">
             포인트 반영
           </button>
         </form>
 
-        <div className="divide-y divide-[#1F2D45]">
+        <div className="divide-y divide-[#E2E8F0]">
           {(isFirebaseMode
             ? fbProfiles.map((p) => ({
                 uid: p.uid,
@@ -895,29 +895,29 @@ export const AdminConsoleView: React.FC<{
           ).map((u) => (
             <div key={u.uid} className="py-3 flex flex-wrap items-center justify-between gap-2 text-xs">
               <div>
-                <p className="text-white font-medium">
+                <p className="text-[#0F172A] font-medium">
                   {u.displayName} <span className="text-[#64748B]">({u.uid.slice(0, 12)})</span>
                 </p>
-                <p className="text-[#94A3B8] tabular-nums">
+                <p className="text-[#475569] tabular-nums">
                   {u.points} P · Lv.{u.level} · 상태: {u.status}
                 </p>
               </div>
               <div className="flex gap-1.5">
                 <button
                   onClick={() => setAdjustUid(u.uid)}
-                  className="px-2.5 py-1 rounded bg-[#172033] text-[#CBD5E1]"
+                  className="px-2.5 py-1 rounded bg-[#EEF2F7] text-[#334155]"
                 >
                   선택
                 </button>
                 <button
                   onClick={() => setUserStatus(u.uid, 'suspended_temp')}
-                  className="px-2.5 py-1 rounded bg-amber-950/60 text-amber-300"
+                  className="px-2.5 py-1 rounded bg-amber-50 text-amber-700"
                 >
                   임시 정지
                 </button>
                 <button
                   onClick={() => setUserStatus(u.uid, 'active')}
-                  className="px-2.5 py-1 rounded bg-[#172033] text-[#818CF8]"
+                  className="px-2.5 py-1 rounded bg-[#EEF2F7] text-[#4F46E5]"
                 >
                   복구
                 </button>
@@ -928,14 +928,14 @@ export const AdminConsoleView: React.FC<{
       </section>
 
       {!isFirebaseMode && (
-        <section className="bg-[#0F1623] border border-[#1F2D45] rounded-xl overflow-hidden">
-          <div className="px-5 py-3.5 border-b border-[#1F2D45]">
-            <h2 className="text-sm font-semibold text-white">관리자 감사 로그</h2>
+        <section className="bg-[#FFFFFF] border border-[#E2E8F0] rounded-xl overflow-hidden">
+          <div className="px-5 py-3.5 border-b border-[#E2E8F0]">
+            <h2 className="text-sm font-semibold text-[#0F172A]">관리자 감사 로그</h2>
           </div>
-          <div className="divide-y divide-[#1F2D45] max-h-64 overflow-y-auto">
+          <div className="divide-y divide-[#E2E8F0] max-h-64 overflow-y-auto">
             {(data?.auditLogs || []).map((log) => (
               <div key={log.id} className="px-5 py-2.5 text-xs flex flex-wrap justify-between gap-2">
-                <span className="text-[#E2E8F0]">
+                <span className="text-[#0F172A]">
                   {log.action} · {log.target} · {log.detail}
                 </span>
                 <span className="text-[#64748B] tabular-nums">
@@ -1048,14 +1048,14 @@ export const SecurityConsoleView: React.FC<{
       <div className="space-y-6">
         <div className="flex flex-wrap items-center justify-between gap-4">
           <div>
-            <h1 className="text-2xl font-semibold text-white">One.base Security Console</h1>
-            <p className="text-sm text-[#94A3B8] mt-1">
+            <h1 className="text-2xl font-semibold text-[#0F172A]">One.base Security Console</h1>
+            <p className="text-sm text-[#475569] mt-1">
               정적 배포 환경에서는 Firebase Authentication과 Firestore 보안 규칙으로 데이터를 보호합니다.
             </p>
           </div>
           <button
             onClick={load}
-            className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs bg-[#172033] text-white rounded-lg"
+            className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs bg-[#EEF2F7] text-[#0F172A] rounded-lg"
           >
             <RefreshCw className="w-3.5 h-3.5" />
             새로고침
@@ -1069,16 +1069,16 @@ export const SecurityConsoleView: React.FC<{
             { label: '채팅 채널', value: fbStats.channels },
             { label: '미처리 신고', value: fbStats.openReports },
           ].map((m) => (
-            <div key={m.label} className="bg-[#0F1623] border border-[#1F2D45] rounded-xl p-4">
-              <p className="text-xs text-[#94A3B8]">{m.label}</p>
-              <p className="text-2xl font-semibold tabular-nums text-white mt-1">{m.value}</p>
+            <div key={m.label} className="bg-[#FFFFFF] border border-[#E2E8F0] rounded-xl p-4">
+              <p className="text-xs text-[#475569]">{m.label}</p>
+              <p className="text-2xl font-semibold tabular-nums text-[#0F172A] mt-1">{m.value}</p>
             </div>
           ))}
         </div>
 
-        <section className="bg-[#0F1623] border border-[#1F2D45] rounded-xl p-5 space-y-3 text-xs text-[#CBD5E1]">
-          <h2 className="text-sm font-semibold text-white flex items-center gap-2">
-            <ShieldCheck className="w-4 h-4 text-[#818CF8]" />
+        <section className="bg-[#FFFFFF] border border-[#E2E8F0] rounded-xl p-5 space-y-3 text-xs text-[#334155]">
+          <h2 className="text-sm font-semibold text-[#0F172A] flex items-center gap-2">
+            <ShieldCheck className="w-4 h-4 text-[#4F46E5]" />
             적용 중인 보안 정책
           </h2>
           <p>• 모든 미정의 경로는 기본 거부(Default Deny) 규칙으로 차단됩니다.</p>
@@ -1093,22 +1093,22 @@ export const SecurityConsoleView: React.FC<{
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-semibold text-white">One.base Security Console</h1>
-          <p className="text-sm text-[#94A3B8] mt-1">
+          <h1 className="text-2xl font-semibold text-[#0F172A]">One.base Security Console</h1>
+          <p className="text-sm text-[#475569] mt-1">
             다층 서버 보안(권한 검증·방화벽·속도 제한·업로드 검사·긴급 잠금)을 실시간으로 제어합니다.
           </p>
         </div>
         <div className="flex gap-2">
           <button
             onClick={load}
-            className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs bg-[#172033] text-white rounded-lg"
+            className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs bg-[#EEF2F7] text-[#0F172A] rounded-lg"
           >
             <RefreshCw className="w-3.5 h-3.5" />
             새로고침
           </button>
           <button
             onClick={triggerBackup}
-            className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs bg-[#172033] text-[#818CF8] rounded-lg"
+            className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs bg-[#EEF2F7] text-[#4F46E5] rounded-lg"
           >
             <Database className="w-3.5 h-3.5" />
             백업 실행
@@ -1124,29 +1124,29 @@ export const SecurityConsoleView: React.FC<{
           { label: '누적 API 요청 / 차단', value: `${status?.requestCount ?? 0} / ${status?.blockedCount ?? 0}` },
           { label: 'WebSocket 연결', value: `${status?.wsConnections ?? 0}개` },
         ].map((m) => (
-          <div key={m.label} className="bg-[#0F1623] border border-[#1F2D45] rounded-xl p-4">
-            <p className="text-xs text-[#94A3B8]">{m.label}</p>
-            <p className="text-base font-semibold tabular-nums text-white mt-1">{m.value}</p>
+          <div key={m.label} className="bg-[#FFFFFF] border border-[#E2E8F0] rounded-xl p-4">
+            <p className="text-xs text-[#475569]">{m.label}</p>
+            <p className="text-base font-semibold tabular-nums text-[#0F172A] mt-1">{m.value}</p>
           </div>
         ))}
       </div>
 
       <section
         className={`rounded-xl border p-5 space-y-3 ${
-          status?.lockdown ? 'bg-red-950/30 border-red-700' : 'bg-[#0F1623] border-[#1F2D45]'
+          status?.lockdown ? 'bg-red-50 border-red-200' : 'bg-[#FFFFFF] border-[#E2E8F0]'
         }`}
       >
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-2">
-            <ShieldAlert className={`w-5 h-5 ${status?.lockdown ? 'text-red-400' : 'text-[#818CF8]'}`} />
-            <h2 className="text-sm font-semibold text-white">
+            <ShieldAlert className={`w-5 h-5 ${status?.lockdown ? 'text-red-700' : 'text-[#4F46E5]'}`} />
+            <h2 className="text-sm font-semibold text-[#0F172A]">
               긴급 보안 잠금 {status?.lockdown ? '(활성화됨)' : '(대기)'}
             </h2>
           </div>
           {status?.lockdown ? (
             <button
               onClick={() => toggleLockdown(false)}
-              className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-medium bg-white text-[#080C14] rounded-lg"
+              className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-medium bg-white text-[#0F172A] border border-[#CBD5E1] rounded-lg"
             >
               <Unlock className="w-3.5 h-3.5" />
               잠금 해제 및 복구
@@ -1164,14 +1164,14 @@ export const SecurityConsoleView: React.FC<{
         <input
           value={lockReason}
           onChange={(e) => setLockReason(e.target.value)}
-          className="w-full px-3 py-2 text-xs bg-[#080C14] border border-[#23324B] rounded-lg text-white"
+          className="w-full px-3 py-2 text-xs bg-[#F4F6FA] border border-[#CBD5E1] rounded-lg text-[#0F172A]"
         />
       </section>
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-        <section className="bg-[#0F1623] border border-[#1F2D45] rounded-xl p-5 space-y-3">
-          <h2 className="text-sm font-semibold text-white flex items-center gap-2">
-            <Ban className="w-4 h-4 text-[#818CF8]" />
+        <section className="bg-[#FFFFFF] border border-[#E2E8F0] rounded-xl p-5 space-y-3">
+          <h2 className="text-sm font-semibold text-[#0F172A] flex items-center gap-2">
+            <Ban className="w-4 h-4 text-[#4F46E5]" />
             IP 방화벽 관리
           </h2>
           <div className="flex gap-2">
@@ -1179,30 +1179,30 @@ export const SecurityConsoleView: React.FC<{
               value={ipInput}
               onChange={(e) => setIpInput(e.target.value)}
               placeholder="예: 203.0.113.10"
-              className="flex-1 px-3 py-2 text-xs bg-[#080C14] border border-[#23324B] rounded-lg text-white"
+              className="flex-1 px-3 py-2 text-xs bg-[#F4F6FA] border border-[#CBD5E1] rounded-lg text-[#0F172A]"
             />
             <button
               onClick={() => ipInput.trim() && firewallAction('block', ipInput.trim())}
-              className="px-3 py-2 text-xs bg-red-950/70 text-red-200 rounded-lg"
+              className="px-3 py-2 text-xs bg-red-50 text-red-700 rounded-lg"
             >
               차단
             </button>
             <button
               onClick={() => ipInput.trim() && firewallAction('allow', ipInput.trim())}
-              className="px-3 py-2 text-xs bg-[#172033] text-[#818CF8] rounded-lg"
+              className="px-3 py-2 text-xs bg-[#EEF2F7] text-[#4F46E5] rounded-lg"
             >
               허용
             </button>
           </div>
-          <div className="space-y-1 text-xs text-[#94A3B8]">
+          <div className="space-y-1 text-xs text-[#475569]">
             <p>차단 IP: {(status?.blockedIps || []).join(', ') || '없음'}</p>
             <p>허용 IP: {(status?.allowedIps || []).join(', ') || '없음'}</p>
           </div>
         </section>
 
-        <section className="bg-[#0F1623] border border-[#1F2D45] rounded-xl p-5 space-y-3">
-          <h2 className="text-sm font-semibold text-white flex items-center gap-2">
-            <Activity className="w-4 h-4 text-[#818CF8]" />
+        <section className="bg-[#FFFFFF] border border-[#E2E8F0] rounded-xl p-5 space-y-3">
+          <h2 className="text-sm font-semibold text-[#0F172A] flex items-center gap-2">
+            <Activity className="w-4 h-4 text-[#4F46E5]" />
             요청 속도 제한 (분당 최대 요청)
           </h2>
           <div className="flex items-center gap-3">
@@ -1212,11 +1212,11 @@ export const SecurityConsoleView: React.FC<{
               max={2000}
               value={rateLimit}
               onChange={(e) => setRateLimit(Number(e.target.value))}
-              className="w-28 px-3 py-2 text-xs bg-[#080C14] border border-[#23324B] rounded-lg text-white tabular-nums"
+              className="w-28 px-3 py-2 text-xs bg-[#F4F6FA] border border-[#CBD5E1] rounded-lg text-[#0F172A] tabular-nums"
             />
             <button
               onClick={() => firewallAction('rate_limit')}
-              className="px-4 py-2 text-xs font-medium bg-[#6366F1] text-white rounded-lg"
+              className="px-4 py-2 text-xs font-medium bg-[#4F46E5] text-white rounded-lg"
             >
               적용
             </button>
@@ -1227,14 +1227,14 @@ export const SecurityConsoleView: React.FC<{
         </section>
       </div>
 
-      <section className="bg-[#0F1623] border border-[#1F2D45] rounded-xl overflow-hidden">
-        <div className="px-5 py-3.5 border-b border-[#1F2D45]">
-          <h2 className="text-sm font-semibold text-white">보안 이벤트 로그</h2>
+      <section className="bg-[#FFFFFF] border border-[#E2E8F0] rounded-xl overflow-hidden">
+        <div className="px-5 py-3.5 border-b border-[#E2E8F0]">
+          <h2 className="text-sm font-semibold text-[#0F172A]">보안 이벤트 로그</h2>
         </div>
-        <div className="divide-y divide-[#1F2D45] max-h-64 overflow-y-auto">
+        <div className="divide-y divide-[#E2E8F0] max-h-64 overflow-y-auto">
           {(status?.events || []).map((ev) => (
             <div key={ev.id} className="px-5 py-2.5 text-xs flex flex-wrap justify-between gap-2">
-              <span className={ev.blocked ? 'text-amber-300' : 'text-[#CBD5E1]'}>
+              <span className={ev.blocked ? 'text-amber-700' : 'text-[#334155]'}>
                 [{ev.severity}] {ev.category} · {ev.ip} · {ev.message}
               </span>
               <span className="text-[#64748B] tabular-nums">{formatKoreanDate(ev.createdAt)}</span>

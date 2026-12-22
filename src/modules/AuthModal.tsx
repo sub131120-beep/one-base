@@ -99,14 +99,14 @@ export const AuthModal: React.FC<AuthModalProps> = ({ open, onClose, onNotify })
   };
 
   return (
-    <div className="fixed inset-0 z-50 bg-black/75 flex items-center justify-center p-4">
-      <div className="w-full max-w-md bg-[#0F1623] border border-[#23324B] rounded-2xl p-6 space-y-5">
+    <div className="fixed inset-0 z-50 bg-slate-900/45 backdrop-blur-[2px] flex items-center justify-center p-4">
+      <div className="w-full max-w-md bg-[#FFFFFF] border border-[#CBD5E1] rounded-2xl p-6 space-y-5">
         <div className="flex items-center justify-between">
           <div>
-            <h2 className="text-lg font-semibold text-white">One.base 계정</h2>
-            <p className="text-xs text-[#94A3B8] mt-0.5">Everything Starts Here.</p>
+            <h2 className="text-lg font-semibold text-[#0F172A]">One.base 계정</h2>
+            <p className="text-xs text-[#475569] mt-0.5">Everything Starts Here.</p>
           </div>
-          <button onClick={onClose} className="p-1.5 rounded-lg text-[#94A3B8] hover:text-white">
+          <button onClick={onClose} className="p-1.5 rounded-lg text-[#475569] hover:text-[#0F172A]">
             <X className="w-5 h-5" />
           </button>
         </div>
@@ -114,18 +114,18 @@ export const AuthModal: React.FC<AuthModalProps> = ({ open, onClose, onNotify })
         <button
           onClick={handleGoogle}
           disabled={busy}
-          className="w-full py-2.5 px-4 text-sm font-medium bg-[#F1F5F9] text-[#080C14] rounded-lg hover:bg-white transition-colors"
+          className="w-full py-2.5 px-4 text-sm font-medium bg-[#4F46E5] text-white rounded-lg hover:bg-[#4338CA] transition-colors"
         >
           Google 계정으로 계속하기
         </button>
 
-        <div className="flex items-center gap-3 text-xs text-[#6B7280]">
-          <div className="h-px flex-1 bg-[#1F2D45]" />
+        <div className="flex items-center gap-3 text-xs text-[#64748B]">
+          <div className="h-px flex-1 bg-[#E2E8F0]" />
           <span>또는 이메일</span>
-          <div className="h-px flex-1 bg-[#1F2D45]" />
+          <div className="h-px flex-1 bg-[#E2E8F0]" />
         </div>
 
-        <div className="flex gap-1 bg-[#080C14] p-1 rounded-lg">
+        <div className="flex gap-1 bg-[#F4F6FA] p-1 rounded-lg">
           {[
             { id: 'login', label: '로그인' },
             { id: 'signup', label: '회원가입' },
@@ -138,7 +138,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({ open, onClose, onNotify })
                 setError('');
               }}
               className={`flex-1 py-1.5 text-xs font-medium rounded-md ${
-                mode === t.id ? 'bg-[#172033] text-white' : 'text-[#94A3B8]'
+                mode === t.id ? 'bg-[#EEF2F7] text-[#0F172A]' : 'text-[#475569]'
               }`}
             >
               {t.label}
@@ -153,7 +153,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({ open, onClose, onNotify })
               onChange={(e) => setNickname(e.target.value)}
               placeholder="닉네임"
               required
-              className="w-full px-3.5 py-2.5 text-sm bg-[#080C14] border border-[#23324B] rounded-lg text-white"
+              className="w-full px-3.5 py-2.5 text-sm bg-[#F4F6FA] border border-[#CBD5E1] rounded-lg text-[#0F172A]"
             />
           )}
           <input
@@ -162,7 +162,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({ open, onClose, onNotify })
             onChange={(e) => setEmail(e.target.value)}
             placeholder="이메일 주소"
             required
-            className="w-full px-3.5 py-2.5 text-sm bg-[#080C14] border border-[#23324B] rounded-lg text-white"
+            className="w-full px-3.5 py-2.5 text-sm bg-[#F4F6FA] border border-[#CBD5E1] rounded-lg text-[#0F172A]"
           />
           {mode !== 'reset' && (
             <input
@@ -171,14 +171,14 @@ export const AuthModal: React.FC<AuthModalProps> = ({ open, onClose, onNotify })
               onChange={(e) => setPassword(e.target.value)}
               placeholder="비밀번호 (6자 이상)"
               required
-              className="w-full px-3.5 py-2.5 text-sm bg-[#080C14] border border-[#23324B] rounded-lg text-white"
+              className="w-full px-3.5 py-2.5 text-sm bg-[#F4F6FA] border border-[#CBD5E1] rounded-lg text-[#0F172A]"
             />
           )}
-          {error && <p className="text-xs text-red-400 leading-relaxed">{error}</p>}
+          {error && <p className="text-xs text-red-700 leading-relaxed">{error}</p>}
           <button
             type="submit"
             disabled={busy}
-            className="w-full py-2.5 text-sm font-medium bg-[#172033] border border-[#2E4160] text-white rounded-lg hover:bg-[#252B37] transition-colors"
+            className="w-full py-2.5 text-sm font-medium bg-[#EEF2F7] border border-[#CBD5E1] text-[#0F172A] rounded-lg hover:bg-[#E2E8F0] transition-colors"
           >
             {busy ? '처리 중...' : mode === 'login' ? '이메일로 로그인' : mode === 'signup' ? '계정 생성' : '재설정 메일 발송'}
           </button>

@@ -219,12 +219,12 @@ export const CommunityModule: React.FC<CommunityModuleProps> = ({
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-semibold text-[#F1F5F9]">One.base Community</h1>
-          <p className="text-sm text-[#94A3B8] mt-1">자유롭게 질문하고 자료와 창작 경험을 공유하세요.</p>
+          <h1 className="text-2xl font-semibold text-[#0F172A]">One.base Community</h1>
+          <p className="text-sm text-[#475569] mt-1">자유롭게 질문하고 자료와 창작 경험을 공유하세요.</p>
         </div>
         <button
           onClick={() => (isSignedIn ? setShowCompose((v) => !v) : onOpenAuth())}
-          className="inline-flex items-center gap-2 px-4 py-2 text-sm font-medium bg-[#F1F5F9] text-[#080C14] rounded-lg hover:bg-white transition-colors"
+          className="inline-flex items-center gap-2 px-4 py-2 text-sm font-medium bg-[#4F46E5] text-white rounded-lg hover:bg-[#4338CA] transition-colors"
         >
           <Plus className="w-4 h-4" />
           글 작성
@@ -233,11 +233,11 @@ export const CommunityModule: React.FC<CommunityModuleProps> = ({
 
       {/* Board filter tabs */}
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="flex flex-wrap items-center gap-1 bg-[#0F1623] p-1 rounded-lg border border-[#1F2D45]">
+        <div className="flex flex-wrap items-center gap-1 bg-[#FFFFFF] p-1 rounded-lg border border-[#E2E8F0]">
           <button
             onClick={() => setActiveBoard('all')}
             className={`px-3 py-1.5 text-xs font-medium rounded-md transition-colors whitespace-nowrap ${
-              activeBoard === 'all' ? 'bg-[#1E2B42] text-white' : 'text-[#94A3B8] hover:text-white'
+              activeBoard === 'all' ? 'bg-[#E2E8F0] text-[#0F172A]' : 'text-[#475569] hover:text-[#0F172A]'
             }`}
           >
             전체
@@ -247,7 +247,7 @@ export const CommunityModule: React.FC<CommunityModuleProps> = ({
               key={b.key}
               onClick={() => setActiveBoard(b.key)}
               className={`px-3 py-1.5 text-xs font-medium rounded-md transition-colors whitespace-nowrap ${
-                activeBoard === b.key ? 'bg-[#1E2B42] text-white' : 'text-[#94A3B8] hover:text-white'
+                activeBoard === b.key ? 'bg-[#E2E8F0] text-[#0F172A]' : 'text-[#475569] hover:text-[#0F172A]'
               }`}
             >
               {b.label}
@@ -256,19 +256,19 @@ export const CommunityModule: React.FC<CommunityModuleProps> = ({
         </div>
 
         <div className="flex items-center gap-2">
-          <div className="flex items-center gap-2 px-3 py-1.5 bg-[#0F1623] border border-[#1F2D45] rounded-lg">
-            <Search className="w-3.5 h-3.5 text-[#94A3B8]" />
+          <div className="flex items-center gap-2 px-3 py-1.5 bg-[#FFFFFF] border border-[#E2E8F0] rounded-lg">
+            <Search className="w-3.5 h-3.5 text-[#475569]" />
             <input
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder="게시글 검색"
-              className="bg-transparent text-xs text-white focus:outline-none w-36"
+              className="bg-transparent text-xs text-[#0F172A] focus:outline-none w-36"
             />
           </div>
           <select
             value={sortBy}
             onChange={(e) => setSortBy(e.target.value as 'latest' | 'popular')}
-            className="px-3 py-1.5 text-xs bg-[#0F1623] border border-[#1F2D45] rounded-lg text-[#E5E7EB]"
+            className="px-3 py-1.5 text-xs bg-[#FFFFFF] border border-[#E2E8F0] rounded-lg text-[#0F172A]"
           >
             <option value="latest">최신순</option>
             <option value="popular">인기순</option>
@@ -277,12 +277,12 @@ export const CommunityModule: React.FC<CommunityModuleProps> = ({
       </div>
 
       {showCompose && (
-        <form onSubmit={handlePublish} className="bg-[#0F1623] border border-[#1F2D45] rounded-xl p-5 space-y-3">
+        <form onSubmit={handlePublish} className="bg-[#FFFFFF] border border-[#E2E8F0] rounded-xl p-5 space-y-3">
           <div className="grid grid-cols-1 sm:grid-cols-[180px_1fr] gap-3">
             <select
               value={board}
               onChange={(e) => setBoard(e.target.value as BoardKey)}
-              className="px-3 py-2 text-sm bg-[#080C14] border border-[#23324B] rounded-lg text-white"
+              className="px-3 py-2 text-sm bg-[#F4F6FA] border border-[#CBD5E1] rounded-lg text-[#0F172A]"
             >
               {BOARDS.map((b) => (
                 <option key={b.key} value={b.key}>
@@ -295,7 +295,7 @@ export const CommunityModule: React.FC<CommunityModuleProps> = ({
               onChange={(e) => setTitle(e.target.value)}
               placeholder="제목을 입력하세요"
               required
-              className="px-3 py-2 text-sm bg-[#080C14] border border-[#23324B] rounded-lg text-white"
+              className="px-3 py-2 text-sm bg-[#F4F6FA] border border-[#CBD5E1] rounded-lg text-[#0F172A]"
             />
           </div>
           <textarea
@@ -304,13 +304,13 @@ export const CommunityModule: React.FC<CommunityModuleProps> = ({
             placeholder="내용을 입력하세요"
             rows={4}
             required
-            className="w-full px-3 py-2 text-sm bg-[#080C14] border border-[#23324B] rounded-lg text-white"
+            className="w-full px-3 py-2 text-sm bg-[#F4F6FA] border border-[#CBD5E1] rounded-lg text-[#0F172A]"
           />
           <div className="flex justify-end gap-2">
-            <button type="button" onClick={() => setShowCompose(false)} className="px-4 py-2 text-sm text-[#9CA3AF]">
+            <button type="button" onClick={() => setShowCompose(false)} className="px-4 py-2 text-sm text-[#475569]">
               취소
             </button>
-            <button type="submit" className="px-4 py-2 text-sm font-medium bg-[#F1F5F9] text-[#080C14] rounded-lg">
+            <button type="submit" className="px-4 py-2 text-sm font-medium bg-[#4F46E5] text-white rounded-lg">
               등록
             </button>
           </div>
@@ -318,13 +318,13 @@ export const CommunityModule: React.FC<CommunityModuleProps> = ({
       )}
 
       <div className="grid grid-cols-1 lg:grid-cols-[1fr_360px] gap-4">
-        <div className="bg-[#0F1623] border border-[#1F2D45] rounded-xl divide-y divide-[#1A263B]">
+        <div className="bg-[#FFFFFF] border border-[#E2E8F0] rounded-xl divide-y divide-[#E9EEF6]">
           {loading ? (
-            <p className="p-6 text-sm text-[#94A3B8]">게시글을 불러오는 중입니다...</p>
+            <p className="p-6 text-sm text-[#475569]">게시글을 불러오는 중입니다...</p>
           ) : filtered.length === 0 ? (
             <div className="p-10 text-center space-y-2">
-              <p className="text-sm text-[#CBD5E1]">등록된 게시글이 없습니다.</p>
-              <p className="text-xs text-[#6B7280]">첫 번째 글을 작성해 커뮤니티를 시작해 보세요.</p>
+              <p className="text-sm text-[#334155]">등록된 게시글이 없습니다.</p>
+              <p className="text-xs text-[#64748B]">첫 번째 글을 작성해 커뮤니티를 시작해 보세요.</p>
             </div>
           ) : (
             filtered.map((p) => (
@@ -335,21 +335,21 @@ export const CommunityModule: React.FC<CommunityModuleProps> = ({
                   loadComments(p.id).catch(() => {});
                 }}
                 className={`p-5 cursor-pointer transition-colors ${
-                  selectedPost?.id === p.id ? 'bg-[#162033]' : 'hover:bg-[#131C2E]'
+                  selectedPost?.id === p.id ? 'bg-[#EEF2F7]' : 'hover:bg-[#F1F5F9]'
                 }`}
               >
-                <p className="text-xs text-[#94A3B8]">
+                <p className="text-xs text-[#475569]">
                   {BOARDS.find((b) => b.key === p.board)?.label} · {p.authorName}
                 </p>
-                <h3 className="text-base font-medium text-[#F1F5F9] mt-1">{p.title}</h3>
-                <p className="text-sm text-[#9CA3AF] mt-1 line-clamp-2">{p.content}</p>
-                <div className="flex items-center gap-4 mt-3 text-xs text-[#94A3B8] tabular-nums">
+                <h3 className="text-base font-medium text-[#0F172A] mt-1">{p.title}</h3>
+                <p className="text-sm text-[#475569] mt-1 line-clamp-2">{p.content}</p>
+                <div className="flex items-center gap-4 mt-3 text-xs text-[#475569] tabular-nums">
                   <button
                     onClick={(e) => {
                       e.stopPropagation();
                       handleLike(p);
                     }}
-                    className="inline-flex items-center gap-1 hover:text-[#818CF8]"
+                    className="inline-flex items-center gap-1 hover:text-[#4F46E5]"
                   >
                     <Heart className="w-3.5 h-3.5" />
                     {p.likesCount}
@@ -363,7 +363,7 @@ export const CommunityModule: React.FC<CommunityModuleProps> = ({
                       e.stopPropagation();
                       handleReport(p.id);
                     }}
-                    className="inline-flex items-center gap-1 hover:text-amber-400"
+                    className="inline-flex items-center gap-1 hover:text-amber-700"
                   >
                     <Flag className="w-3.5 h-3.5" />
                     신고
@@ -374,7 +374,7 @@ export const CommunityModule: React.FC<CommunityModuleProps> = ({
                         e.stopPropagation();
                         handleDeletePost(p);
                       }}
-                      className="inline-flex items-center gap-1 hover:text-red-400 ml-auto"
+                      className="inline-flex items-center gap-1 hover:text-red-700 ml-auto"
                     >
                       <Trash2 className="w-3.5 h-3.5" />
                       {isAdmin && p.authorId !== userId ? '관리자 삭제' : '삭제'}
@@ -386,26 +386,26 @@ export const CommunityModule: React.FC<CommunityModuleProps> = ({
           )}
         </div>
 
-        <aside className="bg-[#0F1623] border border-[#1F2D45] rounded-xl p-5 space-y-4 h-fit">
+        <aside className="bg-[#FFFFFF] border border-[#E2E8F0] rounded-xl p-5 space-y-4 h-fit">
           {selectedPost ? (
             <>
               <div>
-                <p className="text-xs text-[#818CF8]">
+                <p className="text-xs text-[#4F46E5]">
                   {BOARDS.find((b) => b.key === selectedPost.board)?.label} · {selectedPost.authorName}
                 </p>
-                <h3 className="text-lg font-semibold text-[#F1F5F9] mt-1">{selectedPost.title}</h3>
-                <p className="text-sm text-[#D1D5DB] mt-3 whitespace-pre-wrap leading-relaxed">
+                <h3 className="text-lg font-semibold text-[#0F172A] mt-1">{selectedPost.title}</h3>
+                <p className="text-sm text-[#334155] mt-3 whitespace-pre-wrap leading-relaxed">
                   {selectedPost.content}
                 </p>
               </div>
-              <div className="border-t border-[#1F2D45] pt-4 space-y-3">
-                <p className="text-xs font-medium text-[#CBD5E1]">댓글 ({comments.length})</p>
+              <div className="border-t border-[#E2E8F0] pt-4 space-y-3">
+                <p className="text-xs font-medium text-[#334155]">댓글 ({comments.length})</p>
                 <div className="space-y-2 max-h-60 overflow-y-auto">
                   {comments.map((c) => (
-                    <div key={c.id} className="bg-[#0B111E] rounded-lg p-3 flex items-start justify-between gap-2">
+                    <div key={c.id} className="bg-[#FFFFFF] rounded-lg p-3 flex items-start justify-between gap-2">
                       <div>
-                        <p className="text-xs font-medium text-[#E5E7EB]">{c.authorName}</p>
-                        <p className="text-xs text-[#CBD5E1] mt-1">{c.content}</p>
+                        <p className="text-xs font-medium text-[#0F172A]">{c.authorName}</p>
+                        <p className="text-xs text-[#334155] mt-1">{c.content}</p>
                       </div>
                       {(c.authorId === userId || isAdmin) && selectedPost && (
                         <button
@@ -418,7 +418,7 @@ export const CommunityModule: React.FC<CommunityModuleProps> = ({
                               onNotify('댓글 삭제 권한을 확인해 주세요.');
                             }
                           }}
-                          className="text-[11px] text-[#6B7280] hover:text-red-400 shrink-0"
+                          className="text-[11px] text-[#64748B] hover:text-red-700 shrink-0"
                         >
                           삭제
                         </button>
@@ -431,11 +431,11 @@ export const CommunityModule: React.FC<CommunityModuleProps> = ({
                     value={commentDraft}
                     onChange={(e) => setCommentDraft(e.target.value)}
                     placeholder="댓글을 입력하세요"
-                    className="flex-1 min-w-0 px-3 py-2 text-xs bg-[#080C14] border border-[#23324B] rounded-lg text-white"
+                    className="flex-1 min-w-0 px-3 py-2 text-xs bg-[#F4F6FA] border border-[#CBD5E1] rounded-lg text-[#0F172A]"
                   />
                   <button
                     type="submit"
-                    className="px-3 py-2 text-xs font-medium bg-[#F1F5F9] text-[#080C14] rounded-lg shrink-0"
+                    className="px-3 py-2 text-xs font-medium bg-[#4F46E5] text-white rounded-lg shrink-0"
                   >
                     등록
                   </button>
@@ -443,7 +443,7 @@ export const CommunityModule: React.FC<CommunityModuleProps> = ({
               </div>
             </>
           ) : (
-            <p className="text-sm text-[#94A3B8]">왼쪽 목록에서 게시글을 선택해 상세 내용과 댓글을 확인하세요.</p>
+            <p className="text-sm text-[#475569]">왼쪽 목록에서 게시글을 선택해 상세 내용과 댓글을 확인하세요.</p>
           )}
         </aside>
       </div>
