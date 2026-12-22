@@ -7,14 +7,25 @@ import {
   Cloud,
   ExternalLink,
   Gamepad2,
+  ImagePlus,
   Maximize2,
   MessageSquare,
   Minimize2,
+  RotateCcw,
   SlidersHorizontal,
   Sparkles,
   UserCheck,
 } from 'lucide-react';
 import { SafeImage } from '../components/SafeImage';
+import {
+  compressImageToDataUrl,
+  deleteUserBanner,
+  fetchGameOverrides,
+  fetchUserBanner,
+  getCachedUserBanner,
+  saveUserBanner,
+  type GameOverride,
+} from '../lib/imageUpload';
 import {
   formatKoreanDate,
   type DashboardWidgetConfig,
@@ -25,7 +36,10 @@ import {
   type WalletAccount,
 } from '../lib/types';
 
+const DEFAULT_HERO_BANNER = '/src/assets/images/onebase_hero_backdrop_1797854529294.jpg';
+
 interface DashboardModuleProps {
+  userId?: string;
   userName: string;
   isSignedIn: boolean;
   wallet: WalletAccount | null;
@@ -38,9 +52,11 @@ interface DashboardModuleProps {
   onCheckIn: () => Promise<void>;
   onNavigate: (module: ModuleId) => void;
   onOpenAuth: () => void;
+  onNotify?: (msg: string) => void;
 }
 
 export const DashboardModule: React.FC<DashboardModuleProps> = ({
+  userId = 'guest',
   userName,
   isSignedIn,
   wallet,
@@ -53,11 +69,83 @@ export const DashboardModule: React.FC<DashboardModuleProps> = ({
   onCheckIn,
   onNavigate,
   onOpenAuth,
+  onNotify,
 }) => {
   const [editing, setEditing] = useState(false);
   const [checkingIn, setCheckingIn] = useState(false);
+  const [customBanner, setCustomBanner] = useState<string | null>(() =>
+    isSignedIn && userId !== 'guest' ? getCachedUserBanner(userId) : null,
+  );
+  const [uploadingBanner, setUploadingBanner] = useState(false);
+  const [gameOverrides, setGameOverrides] = useState<Record<string, GameOverride>>({});
+  const bannerInputRef = React.useRef<HTMLInputElement | null>(null);
   const today = new Date().toISOString().slice(0, 10);
   const checkedInToday = wallet?.lastCheckIn === today;
+
+  React.useEffect(() => {
+    let active = true;
+    fetchGameOverrides().then((map) => {
+      if (active) setGameOverrides(map);
+    });
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  React.useEffect(() => {
+    let active = true;
+    if (!isSignedIn || !userId || userId === 'guest') {
+      setCustomBanner(null);
+      return () => {
+        active = false;
+      };
+    }
+    setCustomBanner(getCachedUserBanner(userId));
+    fetchUserBanner(userId).then((data) => {
+      if (active) setCustomBanner(data);
+    });
+    return () => {
+      active = false;
+    };
+  }, [isSignedIn, userId]);
+
+  const handleBannerFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    e.target.value = '';
+    if (!file) return;
+    if (!isSignedIn || userId === 'guest') {
+      onOpenAuth();
+      return;
+    }
+    setUploadingBanner(true);
+    try {
+      const dataUrl = await compressImageToDataUrl(file, {
+        maxWidth: 1280,
+        maxHeight: 520,
+      });
+      await saveUserBanner(userId, dataUrl);
+      setCustomBanner(dataUrl);
+      onNotify?.('대시보드 배경 이미지가 변경되었습니다.');
+    } catch (err) {
+      onNotify?.(err instanceof Error ? err.message : '배경 이미지를 업로드하지 못했습니다.');
+    } finally {
+      setUploadingBanner(false);
+    }
+  };
+
+  const handleResetBanner = async () => {
+    if (!isSignedIn || userId === 'guest') return;
+    setUploadingBanner(true);
+    try {
+      await deleteUserBanner(userId);
+      setCustomBanner(null);
+      onNotify?.('대시보드 배경이 기본 이미지로 복구되었습니다.');
+    } catch {
+      onNotify?.('배경 이미지를 초기화하지 못했습니다.');
+    } finally {
+      setUploadingBanner(false);
+    }
+  };
 
   const moveWidget = (index: number, delta: number) => {
     const next = [...widgets];
@@ -140,7 +228,12 @@ export const DashboardModule: React.FC<DashboardModuleProps> = ({
         </div>
       );
     } else if (w.id === 'games') {
-      const safeGames = Array.isArray(games) ? games : [];
+      const safeGames = (Array.isArray(games) ? games : [])
+        .filter((g) => !gameOverrides[g.id]?.hidden)
+        .map((g) => ({
+          ...g,
+          thumbnail: gameOverrides[g.id]?.thumbnailData || g.thumbnail,
+        }));
       body = safeGames.length > 0 ? (
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2">
           {safeGames.slice(0, 2).map((g) => (
@@ -294,13 +387,50 @@ export const DashboardModule: React.FC<DashboardModuleProps> = ({
   return (
     <div className="space-y-6">
       {/* Hero Banner */}
-      <div className="relative rounded-2xl overflow-hidden border border-[#E2E8F0] min-h-[240px] flex items-end">
+      <div className="relative rounded-2xl overflow-hidden border border-[#E2E8F0] min-h-[240px] flex items-end group">
         <SafeImage
-          src="/src/assets/images/onebase_hero_backdrop_1797854529294.jpg"
+          src={customBanner || DEFAULT_HERO_BANNER}
           alt="One.base 통합 디지털 공간"
           className="absolute inset-0 w-full h-full object-cover"
         />
         <div className="absolute inset-0 bg-gradient-to-t from-slate-950/90 via-slate-950/55 to-slate-950/20" />
+        <input
+          ref={bannerInputRef}
+          type="file"
+          accept="image/png,image/jpeg,image/webp,image/gif"
+          onChange={handleBannerFileChange}
+          className="hidden"
+        />
+        <div className="absolute top-3 right-3 z-20 flex items-center gap-2">
+          <button
+            type="button"
+            disabled={uploadingBanner}
+            onClick={() => {
+              if (!isSignedIn || userId === 'guest') {
+                onOpenAuth();
+                return;
+              }
+              bannerInputRef.current?.click();
+            }}
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-lg bg-slate-950/65 hover:bg-slate-950/85 text-white border border-white/25 backdrop-blur-sm transition-colors disabled:opacity-60"
+            title="내 배경 이미지 업로드"
+          >
+            <ImagePlus className="w-3.5 h-3.5" />
+            {uploadingBanner ? '업로드 중...' : '배경 변경'}
+          </button>
+          {customBanner && isSignedIn && (
+            <button
+              type="button"
+              disabled={uploadingBanner}
+              onClick={handleResetBanner}
+              className="inline-flex items-center gap-1 px-2.5 py-1.5 text-xs font-medium rounded-lg bg-slate-950/65 hover:bg-slate-950/85 text-slate-200 border border-white/25 backdrop-blur-sm transition-colors disabled:opacity-60"
+              title="기본 배경으로 복구"
+            >
+              <RotateCcw className="w-3.5 h-3.5" />
+              기본
+            </button>
+          )}
+        </div>
         <div className="relative z-10 w-full p-6 sm:p-8 flex flex-col md:flex-row md:items-end justify-between gap-6">
           <div className="max-w-xl space-y-2">
             <p className="text-xs text-indigo-200 font-medium tracking-wide">

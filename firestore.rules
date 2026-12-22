@@ -160,7 +160,7 @@ service cloud.firestore {
     match /profiles/{userId} {
       allow get: if isValidId(userId) && (existing().visibility == 'public' || isOwner(userId) || isAdmin());
       allow list: if existing().visibility == 'public' || isAdmin();
-      allow create: if isValidId(userId) && isVerified() && isOwner(userId) && isValidProfile(incoming())
+      allow create: if isValidId(userId) && isSignedIn() && isOwner(userId) && isValidProfile(incoming())
         && incoming().uid == request.auth.uid
         && incoming().status == 'active'
         && incoming().points == 0
@@ -168,7 +168,7 @@ service cloud.firestore {
         && incoming().xp == 0
         && incoming().createdAt == request.time
         && incoming().updatedAt == request.time;
-      allow update: if isValidId(userId) && isVerified() && isValidProfile(incoming()) && (
+      allow update: if isValidId(userId) && isSignedIn() && isValidProfile(incoming()) && (
         isAdmin() || (
           isOwner(userId)
           && incoming().uid == existing().uid
@@ -184,11 +184,11 @@ service cloud.firestore {
     match /usersPrivate/{userId} {
       allow get: if isValidId(userId) && (isOwner(userId) || isAdmin());
       allow list: if isAdmin();
-      allow create: if isValidId(userId) && isVerified() && isOwner(userId) && isValidUserPrivate(incoming())
+      allow create: if isValidId(userId) && isSignedIn() && isOwner(userId) && isValidUserPrivate(incoming())
         && incoming().uid == request.auth.uid
         && incoming().email == request.auth.token.email
         && incoming().updatedAt == request.time;
-      allow update: if isValidId(userId) && isVerified() && isOwner(userId) && isValidUserPrivate(incoming())
+      allow update: if isValidId(userId) && isSignedIn() && isOwner(userId) && isValidUserPrivate(incoming())
         && incoming().uid == existing().uid
         && incoming().email == existing().email
         && incoming().updatedAt == request.time
@@ -330,7 +330,7 @@ service cloud.firestore {
     }
 
     function canWriteChannel(channelId) {
-      return isVerified()
+      return isSignedIn()
         && exists(/databases/$(database)/documents/chatChannels/$(channelId))
         && (
           get(/databases/$(database)/documents/chatChannels/$(channelId)).data.kind in ['public', 'group']
@@ -442,12 +442,12 @@ service cloud.firestore {
       allow list: if existing().kind in ['public', 'group']
         || (isSignedIn() && request.auth.uid in existing().memberIds)
         || isAdmin();
-      allow create: if isValidId(channelId) && isVerified() && isValidChatChannel(incoming())
+      allow create: if isValidId(channelId) && isSignedIn() && isValidChatChannel(incoming())
         && incoming().createdBy == request.auth.uid
         && request.auth.uid in incoming().memberIds
         && incoming().createdAt == request.time
         && incoming().updatedAt == request.time;
-      allow update: if isValidId(channelId) && isVerified() && isValidChatChannel(incoming()) && (
+      allow update: if isValidId(channelId) && isSignedIn() && isValidChatChannel(incoming()) && (
         isAdmin() || (
           existing().createdBy == request.auth.uid
           && incoming().createdBy == existing().createdBy
@@ -456,18 +456,18 @@ service cloud.firestore {
           && incoming().diff(existing()).affectedKeys().hasOnly(['serverName', 'name', 'description', 'memberIds', 'pinned', 'favorite', 'updatedAt'])
         )
       );
-      allow delete: if isValidId(channelId) && isVerified() && (existing().createdBy == request.auth.uid || isAdmin());
+      allow delete: if isValidId(channelId) && isSignedIn() && (existing().createdBy == request.auth.uid || isAdmin());
 
       match /messages/{messageId} {
         allow get: if isValidId(channelId) && isValidId(messageId) && canReadChannel(channelId);
         allow list: if canReadChannel(channelId);
-        allow create: if isValidId(channelId) && isValidId(messageId) && isVerified() && isValidChatMessage(incoming())
+        allow create: if isValidId(channelId) && isValidId(messageId) && isSignedIn() && isValidChatMessage(incoming())
           && incoming().channelId == channelId
           && incoming().senderId == request.auth.uid
           && incoming().createdAt == request.time
           && incoming().updatedAt == request.time
           && canWriteChannel(channelId);
-        allow update: if isValidId(channelId) && isValidId(messageId) && isVerified() && isValidChatMessage(incoming()) && (
+        allow update: if isValidId(channelId) && isValidId(messageId) && isSignedIn() && isValidChatMessage(incoming()) && (
           isAdmin() || (
             existing().senderId == request.auth.uid
             && incoming().senderId == existing().senderId
@@ -484,7 +484,7 @@ service cloud.firestore {
             && canReadChannel(channelId)
           )
         );
-        allow delete: if isValidId(channelId) && isValidId(messageId) && isVerified() && (existing().senderId == request.auth.uid || isAdmin());
+        allow delete: if isValidId(channelId) && isValidId(messageId) && isSignedIn() && (existing().senderId == request.auth.uid || isAdmin());
       }
     }
 
@@ -492,21 +492,21 @@ service cloud.firestore {
     match /chatFiles/{fileId} {
       allow get: if isValidId(fileId) && canReadChannel(existing().channelId);
       allow list: if false;
-      allow create: if isValidId(fileId) && isVerified() && isValidChatFile(incoming())
+      allow create: if isValidId(fileId) && isSignedIn() && isValidChatFile(incoming())
         && incoming().ownerId == request.auth.uid
         && incoming().createdAt == request.time
         && canWriteChannel(incoming().channelId);
-      allow delete: if isValidId(fileId) && isVerified() && (existing().ownerId == request.auth.uid || isAdmin());
+      allow delete: if isValidId(fileId) && isSignedIn() && (existing().ownerId == request.auth.uid || isAdmin());
 
       match /chunks/{chunkId} {
         allow get: if isValidId(fileId) && isValidId(chunkId) && canReadChatFile(fileId);
         allow list: if canReadChatFile(fileId);
-        allow create: if isValidId(fileId) && isValidId(chunkId) && isVerified() && isValidChatFileChunk(incoming())
+        allow create: if isValidId(fileId) && isValidId(chunkId) && isSignedIn() && isValidChatFileChunk(incoming())
           && incoming().fileId == fileId
           && incoming().ownerId == request.auth.uid
           && incoming().createdAt == request.time
           && isChatFileOwner(fileId);
-        allow delete: if isValidId(fileId) && isValidId(chunkId) && isVerified() && (existing().ownerId == request.auth.uid || isAdmin());
+        allow delete: if isValidId(fileId) && isValidId(chunkId) && isSignedIn() && (existing().ownerId == request.auth.uid || isAdmin());
       }
     }
 
@@ -514,10 +514,10 @@ service cloud.firestore {
     match /chatPresence/{userId} {
       allow get: if isValidId(userId) && isSignedIn();
       allow list: if existing().online == true;
-      allow create: if isValidId(userId) && isVerified() && isOwner(userId) && isValidChatPresence(incoming())
+      allow create: if isValidId(userId) && isSignedIn() && isOwner(userId) && isValidChatPresence(incoming())
         && incoming().uid == request.auth.uid
         && incoming().updatedAt == request.time;
-      allow update: if isValidId(userId) && isVerified() && isOwner(userId) && isValidChatPresence(incoming())
+      allow update: if isValidId(userId) && isSignedIn() && isOwner(userId) && isValidChatPresence(incoming())
         && incoming().uid == existing().uid
         && incoming().updatedAt == request.time
         && incoming().diff(existing()).affectedKeys().hasOnly(['name', 'channelId', 'online', 'updatedAt']);
@@ -528,11 +528,16 @@ service cloud.firestore {
     match /userFriends/{userId}/list/{friendUid} {
       allow get: if isValidId(userId) && isValidId(friendUid) && (isOwner(userId) || isAdmin());
       allow list: if isOwner(userId) || isAdmin();
-      allow create: if isValidId(userId) && isValidId(friendUid) && isVerified() && isOwner(userId) && isValidUserFriend(incoming())
+      allow create: if isValidId(userId) && isValidId(friendUid) && isSignedIn() && isOwner(userId) && isValidUserFriend(incoming())
         && incoming().ownerId == userId
         && incoming().friendUid == friendUid
         && incoming().createdAt == request.time;
-      allow delete: if isValidId(userId) && isValidId(friendUid) && isVerified() && (isOwner(userId) || isAdmin());
+      allow update: if isValidId(userId) && isValidId(friendUid) && isSignedIn() && isOwner(userId) && isValidUserFriend(incoming())
+        && incoming().ownerId == existing().ownerId
+        && incoming().friendUid == existing().friendUid
+        && incoming().createdAt == existing().createdAt
+        && incoming().diff(existing()).affectedKeys().hasOnly(['friendName']);
+      allow delete: if isValidId(userId) && isValidId(friendUid) && isSignedIn() && (isOwner(userId) || isAdmin());
     }
 
     function isValidShopItem(data) {
@@ -624,6 +629,135 @@ service cloud.firestore {
           && incoming().createdAt == request.time
           && exists(/databases/$(database)/documents/customGames/$(gameId));
         allow delete: if isValidId(gameId) && isValidId(chunkId) && isAdmin();
+      }
+    }
+
+    function isGameCreator(gameId) {
+      return isVerified()
+        && exists(/databases/$(database)/documents/customGames/$(gameId))
+        && get(/databases/$(database)/documents/customGames/$(gameId)).data.creatorId == request.auth.uid;
+    }
+
+    function isValidGameOverride(data) {
+      return data.keys().hasAll(['gameId', 'hidden', 'updatedBy', 'updatedAt'])
+        && data.keys().hasOnly(['gameId', 'hidden', 'thumbnailData', 'updatedBy', 'updatedAt'])
+        && isValidId(data.gameId)
+        && data.hidden is bool
+        && (!('thumbnailData' in data) || (
+          data.thumbnailData is string
+          && data.thumbnailData.size() >= 24
+          && data.thumbnailData.size() <= 350000
+          && data.thumbnailData.matches('^data:image/(webp|jpeg|png);base64,.*')
+        ))
+        && isValidId(data.updatedBy)
+        && isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidUserBanner(data) {
+      return data.keys().hasAll(['uid', 'data', 'updatedAt'])
+        && data.keys().hasOnly(['uid', 'data', 'updatedAt'])
+        && isValidId(data.uid)
+        && data.data is string
+        && data.data.size() >= 24
+        && data.data.size() <= 350000
+        && data.data.matches('^data:image/(webp|jpeg|png);base64,.*')
+        && isValidTimestamp(data.updatedAt);
+    }
+
+    // 16. Game visibility overrides (deleting built-in games) & uploaded thumbnails
+    match /gameOverrides/{gameId} {
+      allow get: if isValidId(gameId);
+      allow list: if existing().hidden in [true, false];
+      allow create: if isValidId(gameId) && isVerified() && isValidGameOverride(incoming())
+        && incoming().gameId == gameId
+        && incoming().updatedBy == request.auth.uid
+        && incoming().updatedAt == request.time
+        && (isAdmin() || (isGameCreator(gameId) && incoming().hidden == false));
+      allow update: if isValidId(gameId) && isVerified() && isValidGameOverride(incoming())
+        && incoming().gameId == gameId
+        && incoming().updatedBy == request.auth.uid
+        && incoming().updatedAt == request.time
+        && (isAdmin() || (isGameCreator(gameId) && incoming().hidden == existing().hidden));
+      allow delete: if isValidId(gameId) && isAdmin();
+    }
+
+    // 17. Player-uploaded dashboard hero banner images
+    match /userBanners/{userId} {
+      allow get: if isValidId(userId) && (isOwner(userId) || isAdmin());
+      allow list: if false;
+      allow create, update: if isValidId(userId) && isSignedIn() && isOwner(userId) && isValidUserBanner(incoming())
+        && incoming().uid == userId
+        && incoming().updatedAt == request.time;
+      allow delete: if isValidId(userId) && isSignedIn() && (isOwner(userId) || isAdmin());
+    }
+
+    function isValidUserWallet(data) {
+      return data.keys().hasAll(['uid', 'displayName', 'points', 'xp', 'level', 'lastCheckIn', 'inventory', 'badges', 'updatedAt'])
+        && data.keys().hasOnly(['uid', 'displayName', 'points', 'xp', 'level', 'lastCheckIn', 'inventory', 'badges', 'activeTitle', 'updatedAt'])
+        && isValidId(data.uid)
+        && data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 40
+        && data.points is number && data.points >= 0 && data.points <= 10000000
+        && data.xp is number && data.xp >= 0 && data.xp <= 10000000
+        && data.level is number && data.level >= 1 && data.level <= 999
+        && data.lastCheckIn is string && data.lastCheckIn.size() <= 16
+        && data.inventory is list && data.inventory.size() <= 200
+        && data.badges is list && data.badges.size() <= 100
+        && (!('activeTitle' in data) || (data.activeTitle is string && data.activeTitle.size() <= 40))
+        && isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidWalletTx(data) {
+      return data.keys().hasAll(['uid', 'amount', 'type', 'reason', 'createdAt'])
+        && data.keys().hasOnly(['uid', 'amount', 'type', 'reason', 'createdAt'])
+        && isValidId(data.uid)
+        && data.amount is number && data.amount >= -1000000 && data.amount <= 1000000
+        && data.type in ['earn', 'spend', 'refund', 'admin']
+        && data.reason is string && data.reason.size() >= 1 && data.reason.size() <= 120
+        && isValidTimestamp(data.createdAt);
+    }
+
+    // 18. Firestore-backed user wallets & daily check-in (+50P / +25XP strictly once per day)
+    match /userWallets/{userId} {
+      allow get: if isValidId(userId) && (isOwner(userId) || isAdmin());
+      allow list: if isAdmin();
+      allow create: if isValidId(userId) && isSignedIn() && isOwner(userId) && isValidUserWallet(incoming())
+        && incoming().uid == userId
+        && incoming().inventory.size() == 0
+        && incoming().badges.size() == 0
+        && incoming().updatedAt == request.time
+        && (
+          (incoming().points == 0 && incoming().xp == 0 && incoming().level == 1 && incoming().lastCheckIn == '')
+          || (incoming().points == 50 && incoming().xp == 25 && incoming().level == 1 && incoming().lastCheckIn.matches('^\\d{4}-\\d{2}-\\d{2}$'))
+        );
+      allow update: if isValidId(userId) && isSignedIn() && isValidUserWallet(incoming()) && (
+        isAdmin() || (
+          isOwner(userId)
+          && incoming().uid == existing().uid
+          && incoming().updatedAt == request.time
+          && incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'points', 'xp', 'level', 'lastCheckIn', 'updatedAt'])
+          && incoming().lastCheckIn != existing().lastCheckIn
+          && incoming().lastCheckIn.matches('^\\d{4}-\\d{2}-\\d{2}$')
+          && incoming().points == existing().points + 50
+          && incoming().xp == existing().xp + 25
+          && (incoming().level == existing().level || incoming().level == existing().level + 1)
+        )
+      );
+      allow delete: if isValidId(userId) && isAdmin();
+
+      match /transactions/{txId} {
+        allow get, list: if isValidId(userId) && (isOwner(userId) || isAdmin());
+        allow create: if isValidId(userId) && isValidId(txId) && isSignedIn() && isValidWalletTx(incoming())
+          && incoming().uid == userId
+          && incoming().createdAt == request.time
+          && (
+            isAdmin() || (
+              isOwner(userId)
+              && txId.matches('^checkin-\\d{4}-\\d{2}-\\d{2}$')
+              && incoming().type == 'earn'
+              && incoming().amount == 50
+            )
+          );
+        allow update, delete: if isValidId(userId) && isValidId(txId) && isAdmin();
       }
     }
   }

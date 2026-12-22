@@ -24,6 +24,7 @@ import {
 } from 'lucide-react';
 import { AppErrorBoundary } from './components/ErrorBoundary';
 import { auth, db, testFirestoreConnection } from './lib/firebase';
+import { fetchWalletFromFirestore, performDailyCheckInInFirestore } from './lib/wallet';
 import {
   apiFetch,
   type DashboardWidgetConfig,
@@ -167,12 +168,15 @@ function OnebaseApp() {
   const refreshWallet = async (uid?: string, name?: string) => {
     const id = uid || user?.uid;
     if (!id) return;
-    const res = await apiFetch<{ wallet: WalletAccount; transactions: PointTx[] }>(
-      `/api/wallet/${encodeURIComponent(id)}?name=${encodeURIComponent(name || displayName)}`,
-    ).catch(() => null);
-    if (res?.wallet) {
-      setWallet(res.wallet);
-      setTransactions(Array.isArray(res.transactions) ? res.transactions : []);
+    try {
+      const { wallet: fbWallet, transactions: fbTx } = await fetchWalletFromFirestore(
+        id,
+        name || displayName,
+      );
+      setWallet(fbWallet);
+      setTransactions(fbTx);
+    } catch {
+      // keep existing wallet state on transient error
     }
   };
 
@@ -193,7 +197,7 @@ function OnebaseApp() {
             if (Array.isArray(data.dashboardWidgets) && data.dashboardWidgets.length > 0) {
               setWidgets(data.dashboardWidgets as DashboardWidgetConfig[]);
             }
-          } else if (u.email && u.emailVerified) {
+          } else if (u.email) {
             await setDoc(doc(db, 'usersPrivate', u.uid), {
               uid: u.uid,
               email: u.email,
@@ -236,10 +240,10 @@ function OnebaseApp() {
 
   const handleSaveWidgets = async (next: DashboardWidgetConfig[]) => {
     setWidgets(next);
-    if (user?.uid && user.emailVerified) {
+    if (user?.uid && user.email) {
       await setDoc(
         doc(db, 'usersPrivate', user.uid),
-        { uid: user.uid, email: user.email || '', dashboardWidgets: next, updatedAt: serverTimestamp() },
+        { uid: user.uid, email: user.email, dashboardWidgets: next, updatedAt: serverTimestamp() },
         { merge: true },
       ).catch(() => {});
     }
@@ -251,15 +255,16 @@ function OnebaseApp() {
       return;
     }
     try {
-      const res = await apiFetch<{ wallet: WalletAccount }>('/api/points/check-in', {
-        method: 'POST',
-        body: JSON.stringify({ uid: user.uid, name: displayName }),
-      });
-      setWallet(res.wallet);
+      const result = await performDailyCheckInInFirestore(user.uid, displayName);
+      setWallet(result.wallet);
+      if (result.alreadyCheckedIn) {
+        notify('오늘 이미 출석 체크를 완료했습니다.');
+        return;
+      }
       await refreshWallet(user.uid, displayName);
       notify('오늘 출석 보상으로 +50P가 지급되었습니다.');
     } catch (err) {
-      notify(err instanceof Error ? err.message : '출석 체크 실패');
+      notify(err instanceof Error ? err.message : '출석 체크 처리에 실패했습니다.');
     }
   };
 
@@ -434,6 +439,7 @@ function OnebaseApp() {
         <main className="flex-1 w-full max-w-[1280px] mx-auto px-4 sm:px-6 py-6 pb-24 lg:pb-10">
           {active === 'dashboard' && (
             <DashboardModule
+              userId={userId}
               userName={displayName}
               isSignedIn={Boolean(user)}
               wallet={wallet}
@@ -446,6 +452,7 @@ function OnebaseApp() {
               onCheckIn={handleCheckIn}
               onNavigate={setActive}
               onOpenAuth={() => setAuthOpen(true)}
+              onNotify={notify}
             />
           )}
           {active === 'launcher' && <LauncherModule onNavigate={setActive} />}

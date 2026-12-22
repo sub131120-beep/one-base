@@ -307,6 +307,61 @@
         "createdAt": { "type": "string", "format": "date-time" }
       },
       "required": ["gameId", "ownerId", "index", "data", "createdAt"]
+    },
+    "GameOverride": {
+      "title": "GameOverride",
+      "description": "Global hidden flag (for admin deletion of built-in games) and custom uploaded thumbnail image for any game",
+      "type": "object",
+      "properties": {
+        "gameId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "hidden": { "type": "boolean" },
+        "thumbnailData": { "type": "string", "maxLength": 350000, "pattern": "^data:image/(webp|jpeg|png);base64,.*" },
+        "updatedBy": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["gameId", "hidden", "updatedBy", "updatedAt"]
+    },
+    "UserBanner": {
+      "title": "UserBanner",
+      "description": "Player-uploaded dashboard hero backdrop image stored as a compressed WebP/JPEG data URL",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "data": { "type": "string", "maxLength": 350000, "pattern": "^data:image/(webp|jpeg|png);base64,.*" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "data", "updatedAt"]
+    },
+    "UserWallet": {
+      "title": "UserWallet",
+      "description": "User points, XP, level, and daily check-in state stored in Firestore",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "displayName": { "type": "string", "minLength": 1, "maxLength": 40 },
+        "points": { "type": "number" },
+        "xp": { "type": "number" },
+        "level": { "type": "number" },
+        "lastCheckIn": { "type": "string", "maxLength": 16 },
+        "inventory": { "type": "array" },
+        "badges": { "type": "array" },
+        "activeTitle": { "type": "string", "maxLength": 40 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "displayName", "points", "xp", "level", "lastCheckIn", "inventory", "badges", "updatedAt"]
+    },
+    "WalletTransaction": {
+      "title": "WalletTransaction",
+      "description": "Point transaction log entry under a user's wallet",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "amount": { "type": "number" },
+        "type": { "type": "string", "enum": ["earn", "spend", "refund", "admin"] },
+        "reason": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "amount", "type", "reason", "createdAt"]
     }
   },
   "firestore": {
@@ -385,6 +440,22 @@
     "/customGames/{gameId}/chunks/{chunkId}": {
       "schema": { "$ref": "#/entities/CustomGameChunk" },
       "description": "Chunked base64 payloads for admin-uploaded HTML/ZIP games"
+    },
+    "/gameOverrides/{gameId}": {
+      "schema": { "$ref": "#/entities/GameOverride" },
+      "description": "Global game visibility overrides and uploaded thumbnail images"
+    },
+    "/userBanners/{userId}": {
+      "schema": { "$ref": "#/entities/UserBanner" },
+      "description": "Player-uploaded custom dashboard hero banner images"
+    },
+    "/userWallets/{userId}": {
+      "schema": { "$ref": "#/entities/UserWallet" },
+      "description": "Persistent user points, XP, level, and daily check-in wallet"
+    },
+    "/userWallets/{userId}/transactions/{txId}": {
+      "schema": { "$ref": "#/entities/WalletTransaction" },
+      "description": "Point transaction history entries per user"
     }
   }
 }

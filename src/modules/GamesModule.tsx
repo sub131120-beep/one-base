@@ -17,8 +17,10 @@ import {
   FileCode2,
   Flag,
   Heart,
+  ImagePlus,
   Play,
   Plus,
+  RotateCcw,
   Search,
   ShieldCheck,
   Trash2,
@@ -35,6 +37,15 @@ import {
   uploadCustomGameToFirestore,
   type PackedGameResult,
 } from '../lib/gameBundle';
+import {
+  clearGameOverrideThumbnail,
+  compressImageToDataUrl,
+  deleteGameOverride,
+  fetchGameOverrides,
+  saveGameOverrideThumbnail,
+  setGameOverrideHidden,
+  type GameOverride,
+} from '../lib/imageUpload';
 import { apiFetch, type GameEntry } from '../lib/types';
 
 interface GamesModuleProps {
@@ -276,6 +287,7 @@ export const GamesModule: React.FC<GamesModuleProps> = ({
   const [genre, setGenre] = useState<string>('전체');
   const [search, setSearch] = useState('');
   const [firestoreGames, setFirestoreGames] = useState<GameEntry[]>([]);
+  const [overrides, setOverrides] = useState<Record<string, GameOverride>>({});
   const [activeGame, setActiveGame] = useState<GameEntry | null>(null);
   const [loadedHtml, setLoadedHtml] = useState<string>('');
   const [loadingGame, setLoadingGame] = useState(false);
@@ -288,11 +300,13 @@ export const GamesModule: React.FC<GamesModuleProps> = ({
   const [formGenre, setFormGenre] = useState<GameEntry['genre']>('사용자 제작');
   const [formDesc, setFormDesc] = useState('');
   const [formVersion, setFormVersion] = useState('1.0.0');
+  const [formThumb, setFormThumb] = useState<string | null>(null);
   const [packedFile, setPackedFile] = useState<PackedGameResult | null>(null);
   const [packing, setPacking] = useState(false);
   const [uploadPct, setUploadPct] = useState<number | null>(null);
   const [fileError, setFileError] = useState('');
   const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null);
+  const [updatingThumbId, setUpdatingThumbId] = useState<string | null>(null);
 
   const loadCustomGames = async () => {
     try {
@@ -337,8 +351,14 @@ export const GamesModule: React.FC<GamesModuleProps> = ({
     }
   };
 
+  const loadOverrides = async () => {
+    const map = await fetchGameOverrides();
+    setOverrides(map);
+  };
+
   useEffect(() => {
     loadCustomGames().catch(() => {});
+    loadOverrides().catch(() => {});
   }, [isAdmin]);
 
   const loadLeaderboard = async (gameId: string) => {
@@ -423,6 +443,21 @@ export const GamesModule: React.FC<GamesModuleProps> = ({
     }
   };
 
+  const handleFormThumbChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    e.target.value = '';
+    if (!file) return;
+    try {
+      const dataUrl = await compressImageToDataUrl(file, {
+        maxWidth: 800,
+        maxHeight: 450,
+      });
+      setFormThumb(dataUrl);
+    } catch (err) {
+      onNotify(err instanceof Error ? err.message : '대표 이미지를 처리하지 못했습니다.');
+    }
+  };
+
   const handleSubmitGame = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!isAdmin) {
@@ -435,7 +470,7 @@ export const GamesModule: React.FC<GamesModuleProps> = ({
     }
     setUploadPct(0);
     try {
-      await uploadCustomGameToFirestore({
+      const newGameId = await uploadCustomGameToFirestore({
         title: formTitle.trim(),
         genre: formGenre,
         description: formDesc.trim(),
@@ -445,12 +480,16 @@ export const GamesModule: React.FC<GamesModuleProps> = ({
         packed: packedFile,
         onProgress: setUploadPct,
       });
+      if (formThumb) {
+        await saveGameOverrideThumbnail(newGameId, formThumb, userId, false).catch(() => {});
+      }
       setFormTitle('');
       setFormDesc('');
       setFormVersion('1.0.0');
+      setFormThumb(null);
       setPackedFile(null);
       setShowSubmit(false);
-      await loadCustomGames();
+      await Promise.all([loadCustomGames(), loadOverrides()]);
       onNotify('게임 파일이 업로드되어 Game Center에 추가되었습니다.');
     } catch (err) {
       onNotify(err instanceof Error ? err.message : '게임 업로드에 실패했습니다.');
@@ -464,13 +503,27 @@ export const GamesModule: React.FC<GamesModuleProps> = ({
     try {
       if (g.isFirestoreGame) {
         await deleteCustomGameFromFirestore(g.id);
+        await deleteGameOverride(g.id);
         setFirestoreGames((prev) => prev.filter((item) => item.id !== g.id));
-      } else if (adminToken && adminToken !== 'firebase-admin') {
-        await apiFetch(`/api/admin/games/${g.id}`, { method: 'DELETE' }, adminToken);
-        onRefresh();
+        setOverrides((prev) => {
+          const next = { ...prev };
+          delete next[g.id];
+          return next;
+        });
       } else {
-        onNotify('내장 기본 게임은 삭제할 수 없습니다.');
-        return;
+        if (adminToken && adminToken !== 'firebase-admin') {
+          await apiFetch(`/api/admin/games/${g.id}`, { method: 'DELETE' }, adminToken).catch(() => {});
+        }
+        const existingThumb = overrides[g.id]?.thumbnailData;
+        await setGameOverrideHidden(g.id, true, userId, existingThumb);
+        setOverrides((prev) => ({
+          ...prev,
+          [g.id]: {
+            gameId: g.id,
+            hidden: true,
+            thumbnailData: existingThumb,
+          },
+        }));
       }
       if (activeGame?.id === g.id) {
         setActiveGame(null);
@@ -480,6 +533,88 @@ export const GamesModule: React.FC<GamesModuleProps> = ({
       onNotify(`"${g.title}" 게임이 삭제되었습니다.`);
     } catch {
       onNotify('게임 삭제 권한을 확인해 주세요.');
+    }
+  };
+
+  const handleRestoreBuiltinGame = async (g: GameEntry) => {
+    if (!isAdmin) return;
+    try {
+      const existingThumb = overrides[g.id]?.thumbnailData;
+      if (existingThumb) {
+        await setGameOverrideHidden(g.id, false, userId, existingThumb);
+        setOverrides((prev) => ({
+          ...prev,
+          [g.id]: { gameId: g.id, hidden: false, thumbnailData: existingThumb },
+        }));
+      } else {
+        await deleteGameOverride(g.id);
+        setOverrides((prev) => {
+          const next = { ...prev };
+          delete next[g.id];
+          return next;
+        });
+      }
+      onNotify(`"${g.title}" 게임이 복구되었습니다.`);
+    } catch {
+      onNotify('게임 복구에 실패했습니다.');
+    }
+  };
+
+  const handleCardThumbnailChange = async (
+    g: GameEntry,
+    e: React.ChangeEvent<HTMLInputElement>,
+  ) => {
+    const file = e.target.files?.[0];
+    e.target.value = '';
+    if (!file) return;
+    if (!isSignedIn || !(isAdmin || g.creatorId === userId)) {
+      onNotify('게임 제작자 또는 관리자만 이미지를 변경할 수 있습니다.');
+      return;
+    }
+    setUpdatingThumbId(g.id);
+    try {
+      const dataUrl = await compressImageToDataUrl(file, {
+        maxWidth: 800,
+        maxHeight: 450,
+      });
+      const currentHidden = Boolean(overrides[g.id]?.hidden);
+      await saveGameOverrideThumbnail(g.id, dataUrl, userId, currentHidden);
+      setOverrides((prev) => ({
+        ...prev,
+        [g.id]: {
+          gameId: g.id,
+          hidden: currentHidden,
+          thumbnailData: dataUrl,
+        },
+      }));
+      onNotify(`"${g.title}" 대표 이미지가 변경되었습니다.`);
+    } catch (err) {
+      onNotify(err instanceof Error ? err.message : '이미지 변경에 실패했습니다.');
+    } finally {
+      setUpdatingThumbId(null);
+    }
+  };
+
+  const handleCardThumbnailReset = async (g: GameEntry) => {
+    if (!isSignedIn || !(isAdmin || g.creatorId === userId)) return;
+    setUpdatingThumbId(g.id);
+    try {
+      const currentHidden = Boolean(overrides[g.id]?.hidden);
+      await clearGameOverrideThumbnail(g.id, userId, currentHidden);
+      setOverrides((prev) => {
+        const next = { ...prev };
+        if (currentHidden) {
+          next[g.id] = { gameId: g.id, hidden: true };
+        } else {
+          delete next[g.id];
+        }
+        return next;
+      });
+      onNotify(`"${g.title}" 대표 이미지가 기본으로 복구되었습니다.`);
+    } catch {
+      onNotify('이미지 복구에 실패했습니다.');
+    } finally {
+      setUpdatingThumbId(null);
     }
   };
 
@@ -503,7 +638,12 @@ export const GamesModule: React.FC<GamesModuleProps> = ({
     }
   };
 
-  const allGames = [...firestoreGames, ...games];
+  const allGamesRaw = [...firestoreGames, ...games].map((g) => ({
+    ...g,
+    thumbnail: overrides[g.id]?.thumbnailData || g.thumbnail,
+  }));
+  const hiddenBuiltinGames = games.filter((g) => overrides[g.id]?.hidden);
+  const allGames = allGamesRaw.filter((g) => !overrides[g.id]?.hidden);
   const filtered = allGames
     .filter((g) => genre === '전체' || g.genre === genre)
     .filter((g) => !search.trim() || g.title.toLowerCase().includes(search.toLowerCase()));
@@ -647,6 +787,45 @@ export const GamesModule: React.FC<GamesModuleProps> = ({
             className="w-full px-3 py-2 text-sm bg-[#F4F6FA] border border-[#CBD5E1] rounded-lg text-[#0F172A]"
           />
 
+          <div className="flex flex-wrap items-center gap-3 p-3 rounded-lg bg-[#F4F6FA] border border-[#E2E8F0]">
+            {formThumb ? (
+              <img
+                src={formThumb}
+                alt="대표 이미지 미리보기"
+                className="w-24 h-14 rounded-md object-cover border border-[#CBD5E1]"
+              />
+            ) : (
+              <div className="w-24 h-14 rounded-md bg-[#E2E8F0] flex items-center justify-center text-[#64748B]">
+                <ImagePlus className="w-5 h-5" />
+              </div>
+            )}
+            <div className="flex-1 min-w-[180px]">
+              <p className="text-xs font-medium text-[#0F172A]">대표 이미지 (선택)</p>
+              <p className="text-[11px] text-[#475569]">PNG, JPG, WebP 파일을 업로드하면 자동 최적화됩니다.</p>
+            </div>
+            <div className="flex items-center gap-2">
+              <label className="px-3 py-1.5 text-xs font-medium bg-[#FFFFFF] border border-[#CBD5E1] text-[#0F172A] rounded-lg hover:bg-[#EEF2FF] cursor-pointer">
+                이미지 선택
+                <input
+                  type="file"
+                  accept="image/png,image/jpeg,image/webp,image/gif"
+                  onChange={handleFormThumbChange}
+                  disabled={uploadPct !== null}
+                  className="hidden"
+                />
+              </label>
+              {formThumb && (
+                <button
+                  type="button"
+                  onClick={() => setFormThumb(null)}
+                  className="text-xs text-red-700 hover:underline"
+                >
+                  제거
+                </button>
+              )}
+            </div>
+          </div>
+
           {uploadPct !== null && (
             <div className="space-y-1">
               <div className="h-2 rounded-full bg-[#E2E8F0] overflow-hidden">
@@ -662,6 +841,7 @@ export const GamesModule: React.FC<GamesModuleProps> = ({
               onClick={() => {
                 setShowSubmit(false);
                 setPackedFile(null);
+                setFormThumb(null);
                 setFileError('');
               }}
               className="px-4 py-2 text-sm text-[#475569]"
@@ -735,85 +915,147 @@ export const GamesModule: React.FC<GamesModuleProps> = ({
         </div>
       )}
 
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-        {filtered.map((g) => {
-          const isFav = favorites.includes(g.id);
-          const canDelete = isAdmin && (g.isFirestoreGame || (adminToken && adminToken !== 'firebase-admin'));
-          return (
-            <article
-              key={g.id}
-              className="bg-[#FFFFFF] border border-[#E2E8F0] rounded-xl overflow-hidden flex flex-col"
-            >
-              <SafeImage src={g.thumbnail} alt={g.title} className="w-full h-44 object-cover" />
-              <div className="p-5 flex-1 flex flex-col justify-between gap-4">
-                <div>
-                  <p className="text-xs text-[#475569] tabular-nums">
-                    {g.genre} · v{g.version} · 플레이 {g.plays}
-                    {g.sourceKind === 'zip_bundle' ? ' · ZIP 통합' : g.sourceKind === 'single_html' ? ' · HTML' : ''}
-                  </p>
-                  <h3 className="text-base font-semibold text-[#0F172A] mt-1">{g.title}</h3>
-                  <p className="text-sm text-[#475569] mt-1.5 line-clamp-2">{g.description}</p>
-                </div>
-                <div className="flex items-center justify-between gap-2 pt-2 border-t border-[#E9EEF6]">
-                  <button
-                    onClick={() => openGame(g)}
-                    className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium bg-[#4F46E5] text-white rounded-lg hover:bg-[#4338CA]"
-                  >
-                    <Play className="w-3.5 h-3.5" />
-                    실행
-                  </button>
-                  <div className="flex items-center gap-1.5">
-                    {canDelete && (
-                      confirmDeleteId === g.id ? (
-                        <div className="flex items-center gap-1">
-                          <button
-                            onClick={() => handleDeleteGame(g)}
-                            className="px-2 py-1 text-xs rounded bg-red-600 text-white hover:bg-red-500"
-                          >
-                            확인
-                          </button>
-                          <button
-                            onClick={() => setConfirmDeleteId(null)}
-                            className="px-2 py-1 text-xs rounded bg-[#EEF2F7] text-[#475569]"
-                          >
-                            취소
-                          </button>
-                        </div>
-                      ) : (
+      {isAdmin && hiddenBuiltinGames.length > 0 && (
+        <div className="flex flex-wrap items-center justify-between gap-3 px-4 py-3 rounded-xl bg-[#EEF2FF] border border-[#C7D2FE]">
+          <p className="text-xs text-[#3730A3] font-medium">
+            삭제(숨김)된 기본 게임 {hiddenBuiltinGames.length}개
+          </p>
+          <div className="flex flex-wrap items-center gap-2">
+            {hiddenBuiltinGames.map((bg) => (
+              <button
+                key={bg.id}
+                onClick={() => handleRestoreBuiltinGame(bg)}
+                className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-medium rounded-lg bg-white border border-[#C7D2FE] text-[#4338CA] hover:bg-[#F8FAFC]"
+              >
+                <RotateCcw className="w-3 h-3" />
+                {bg.title} 복구
+              </button>
+            ))}
+          </div>
+        </div>
+      )}
+
+      {filtered.length === 0 ? (
+        <div className="bg-[#FFFFFF] border border-[#E2E8F0] rounded-xl p-10 text-center text-sm text-[#475569]">
+          표시할 게임이 없습니다.
+        </div>
+      ) : (
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+          {filtered.map((g) => {
+            const isFav = favorites.includes(g.id);
+            const canDelete = isAdmin;
+            const canEditImage = isSignedIn && (isAdmin || g.creatorId === userId);
+            const hasCustomThumb = Boolean(overrides[g.id]?.thumbnailData);
+            const isBusyThumb = updatingThumbId === g.id;
+            return (
+              <article
+                key={g.id}
+                className="bg-[#FFFFFF] border border-[#E2E8F0] rounded-xl overflow-hidden flex flex-col"
+              >
+                <div className="relative">
+                  <SafeImage src={g.thumbnail} alt={g.title} className="w-full h-44 object-cover" />
+                  {canEditImage && (
+                    <div className="absolute top-2.5 right-2.5 flex items-center gap-1.5">
+                      <label
+                        className={`inline-flex items-center gap-1 px-2.5 py-1.5 text-[11px] font-medium rounded-lg bg-slate-950/70 hover:bg-slate-950/90 text-white border border-white/25 backdrop-blur-sm cursor-pointer transition-colors ${
+                          isBusyThumb ? 'opacity-60 pointer-events-none' : ''
+                        }`}
+                        title="게임 대표 이미지 업로드"
+                      >
+                        <ImagePlus className="w-3.5 h-3.5" />
+                        {isBusyThumb ? '변경 중...' : '이미지 변경'}
+                        <input
+                          type="file"
+                          accept="image/png,image/jpeg,image/webp,image/gif"
+                          onChange={(e) => handleCardThumbnailChange(g, e)}
+                          disabled={isBusyThumb}
+                          className="hidden"
+                        />
+                      </label>
+                      {hasCustomThumb && (
                         <button
-                          onClick={() => setConfirmDeleteId(g.id)}
-                          className="p-2 rounded-lg text-red-700 hover:bg-red-50"
-                          title="게임 삭제"
+                          type="button"
+                          disabled={isBusyThumb}
+                          onClick={() => handleCardThumbnailReset(g)}
+                          className="inline-flex items-center gap-1 px-2 py-1.5 text-[11px] font-medium rounded-lg bg-slate-950/70 hover:bg-slate-950/90 text-slate-200 border border-white/25 backdrop-blur-sm transition-colors disabled:opacity-60"
+                          title="기본 이미지로 복구"
                         >
-                          <Trash2 className="w-4 h-4" />
+                          <RotateCcw className="w-3 h-3" />
                         </button>
-                      )
-                    )}
+                      )}
+                    </div>
+                  )}
+                </div>
+                <div className="p-5 flex-1 flex flex-col justify-between gap-4">
+                  <div>
+                    <p className="text-xs text-[#475569] tabular-nums">
+                      {g.genre} · v{g.version} · 플레이 {g.plays}
+                      {g.sourceKind === 'zip_bundle' ? ' · ZIP 통합' : g.sourceKind === 'single_html' ? ' · HTML' : ''}
+                    </p>
+                    <h3 className="text-base font-semibold text-[#0F172A] mt-1">{g.title}</h3>
+                    <p className="text-sm text-[#475569] mt-1.5 line-clamp-2">{g.description}</p>
+                  </div>
+                  <div className="flex items-center justify-between gap-2 pt-2 border-t border-[#E9EEF6]">
                     <button
-                      onClick={() =>
-                        setFavorites((prev) =>
-                          prev.includes(g.id) ? prev.filter((id) => id !== g.id) : [...prev, g.id],
+                      onClick={() => openGame(g)}
+                      className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium bg-[#4F46E5] text-white rounded-lg hover:bg-[#4338CA]"
+                    >
+                      <Play className="w-3.5 h-3.5" />
+                      실행
+                    </button>
+                    <div className="flex items-center gap-1.5">
+                      {canDelete && (
+                        confirmDeleteId === g.id ? (
+                          <div className="flex items-center gap-1">
+                            <button
+                              onClick={() => handleDeleteGame(g)}
+                              className="px-2 py-1 text-xs rounded bg-red-600 text-white hover:bg-red-500"
+                            >
+                              확인
+                            </button>
+                            <button
+                              onClick={() => setConfirmDeleteId(null)}
+                              className="px-2 py-1 text-xs rounded bg-[#EEF2F7] text-[#475569]"
+                            >
+                              취소
+                            </button>
+                          </div>
+                        ) : (
+                          <button
+                            onClick={() => setConfirmDeleteId(g.id)}
+                            className="p-2 rounded-lg text-red-700 hover:bg-red-50"
+                            title="게임 삭제"
+                          >
+                            <Trash2 className="w-4 h-4" />
+                          </button>
                         )
-                      }
-                      className={`p-2 rounded-lg ${isFav ? 'text-[#4F46E5]' : 'text-[#475569] hover:text-[#0F172A]'}`}
-                      title="즐겨찾기"
-                    >
-                      <Heart className="w-4 h-4" />
-                    </button>
-                    <button
-                      onClick={() => handleReport(g.id)}
-                      className="p-2 rounded-lg text-[#475569] hover:text-amber-700"
-                      title="신고"
-                    >
-                      <Flag className="w-4 h-4" />
-                    </button>
+                      )}
+                      <button
+                        onClick={() =>
+                          setFavorites((prev) =>
+                            prev.includes(g.id) ? prev.filter((id) => id !== g.id) : [...prev, g.id],
+                          )
+                        }
+                        className={`p-2 rounded-lg ${isFav ? 'text-[#4F46E5]' : 'text-[#475569] hover:text-[#0F172A]'}`}
+                        title="즐겨찾기"
+                      >
+                        <Heart className="w-4 h-4" />
+                      </button>
+                      <button
+                        onClick={() => handleReport(g.id)}
+                        className="p-2 rounded-lg text-[#475569] hover:text-amber-700"
+                        title="신고"
+                      >
+                        <Flag className="w-4 h-4" />
+                      </button>
+                    </div>
                   </div>
                 </div>
-              </div>
-            </article>
-          );
-        })}
-      </div>
+              </article>
+            );
+          })}
+        </div>
+      )}
     </div>
   );
 };

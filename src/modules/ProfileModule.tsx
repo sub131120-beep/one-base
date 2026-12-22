@@ -1,6 +1,6 @@
-import React, { useState } from 'react';
-import { sendPasswordResetEmail, signOut } from 'firebase/auth';
-import { doc, serverTimestamp, setDoc, updateDoc } from 'firebase/firestore';
+import React, { useEffect, useState } from 'react';
+import { sendEmailVerification, sendPasswordResetEmail, signOut } from 'firebase/auth';
+import { doc, getDoc, serverTimestamp, setDoc, updateDoc } from 'firebase/firestore';
 import { Award, LogOut, Save, Trash2 } from 'lucide-react';
 import { auth, db } from '../lib/firebase';
 import { formatKoreanDate, type WalletAccount } from '../lib/types';
@@ -32,6 +32,37 @@ export const ProfileModule: React.FC<ProfileModuleProps> = ({
   const [themePreset, setThemePreset] = useState<'obsidian' | 'slate' | 'bronze'>('obsidian');
   const [saving, setSaving] = useState(false);
 
+  useEffect(() => {
+    setNickname(userName);
+  }, [userName]);
+
+  useEffect(() => {
+    if (!isSignedIn || !userId || userId === 'guest') return;
+    let active = true;
+    getDoc(doc(db, 'profiles', userId))
+      .then((snap) => {
+        if (!active || !snap.exists()) return;
+        const d = snap.data() as {
+          nickname?: string;
+          bio?: string;
+          visibility?: 'public' | 'friends' | 'private';
+          themePreset?: 'obsidian' | 'slate' | 'bronze';
+        };
+        if (typeof d.nickname === 'string' && d.nickname.trim()) setNickname(d.nickname);
+        if (typeof d.bio === 'string') setBio(d.bio);
+        if (d.visibility === 'public' || d.visibility === 'friends' || d.visibility === 'private') {
+          setVisibility(d.visibility);
+        }
+        if (d.themePreset === 'obsidian' || d.themePreset === 'slate' || d.themePreset === 'bronze') {
+          setThemePreset(d.themePreset);
+        }
+      })
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
+  }, [isSignedIn, userId]);
+
   if (!isSignedIn) {
     return (
       <div className="bg-[#FFFFFF] border border-[#E2E8F0] rounded-2xl p-10 text-center space-y-3">
@@ -47,30 +78,55 @@ export const ProfileModule: React.FC<ProfileModuleProps> = ({
   const handleSave = async (e: React.FormEvent) => {
     e.preventDefault();
     setSaving(true);
+    const cleanName = nickname.trim().slice(0, 40) || '멤버';
+    const cleanBio = bio.trim().slice(0, 300);
+    const profileRef = doc(db, 'profiles', userId);
     try {
-      await setDoc(
-        doc(db, 'profiles', userId),
-        {
-          uid: userId,
-          nickname: nickname.trim().slice(0, 40) || '멤버',
-          bio: bio.trim().slice(0, 300),
+      const snap = await getDoc(profileRef);
+      if (snap.exists()) {
+        await updateDoc(profileRef, {
+          nickname: cleanName,
+          bio: cleanBio,
           visibility,
           themePreset,
-          level: wallet?.level ?? 1,
-          xp: wallet?.xp ?? 0,
-          points: wallet?.points ?? 0,
+          updatedAt: serverTimestamp(),
+        });
+      } else {
+        await setDoc(profileRef, {
+          uid: userId,
+          nickname: cleanName,
+          bio: cleanBio,
+          visibility,
+          themePreset,
+          level: 1,
+          xp: 0,
+          points: 0,
           status: 'active',
           createdAt: serverTimestamp(),
           updatedAt: serverTimestamp(),
-        },
-        { merge: true },
-      );
-      onNameChange(nickname.trim() || '멤버');
+        });
+      }
+      onNameChange(cleanName);
       onNotify('프로필이 저장되었습니다.');
-    } catch {
-      onNotify('프로필 저장에 실패했습니다. 이메일 인증 상태를 확인해 주세요.');
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : '';
+      if (msg.includes('permission-denied') || msg.includes('Missing or insufficient permissions')) {
+        onNotify('프로필 저장 권한이 없습니다. 다시 로그인한 뒤 시도해 주세요.');
+      } else {
+        onNotify('프로필 저장에 실패했습니다. 잠시 후 다시 시도해 주세요.');
+      }
     } finally {
       setSaving(false);
+    }
+  };
+
+  const handleResendVerification = async () => {
+    if (!auth.currentUser) return;
+    try {
+      await sendEmailVerification(auth.currentUser);
+      onNotify('이메일 인증 메일을 다시 보냈습니다. 메일함을 확인해 주세요.');
+    } catch {
+      onNotify('인증 메일 발송에 실패했습니다. 잠시 후 다시 시도해 주세요.');
     }
   };
 
@@ -114,6 +170,19 @@ export const ProfileModule: React.FC<ProfileModuleProps> = ({
           로그아웃
         </button>
       </div>
+
+      {auth.currentUser && !auth.currentUser.emailVerified && (
+        <div className="flex flex-wrap items-center justify-between gap-3 px-4 py-3 rounded-xl bg-amber-50 border border-amber-200 text-xs text-amber-800">
+          <span>이메일 인증이 아직 완료되지 않았습니다. 관리자 기능 이용 시 인증이 필요합니다.</span>
+          <button
+            type="button"
+            onClick={handleResendVerification}
+            className="px-3 py-1 rounded-lg bg-white border border-amber-300 font-medium text-amber-900 hover:bg-amber-100"
+          >
+            인증 메일 재발송
+          </button>
+        </div>
+      )}
 
       <div className="grid grid-cols-1 lg:grid-cols-[1fr_340px] gap-4">
         <form onSubmit={handleSave} className="bg-[#FFFFFF] border border-[#E2E8F0] rounded-xl p-6 space-y-4">

@@ -157,7 +157,7 @@ function formatFsDate(ts?: Timestamp | null): string {
 function describeChatError(err: unknown, fallback: string): string {
   const raw = err instanceof Error ? err.message : String(err || '');
   if (raw.includes('permission-denied') || raw.includes('Missing or insufficient permissions')) {
-    return '권한이 없습니다. Google 로그인 또는 이메일 인증 완료 후 다시 시도해 주세요.';
+    return '권한이 없습니다. 로그인 상태를 확인한 뒤 다시 시도해 주세요.';
   }
   if (raw.includes('Quota exceeded')) {
     return 'Firestore 무료 일일 사용 한도를 초과했습니다. 내일 초기화 후 다시 시도해 주세요.';
@@ -866,15 +866,22 @@ export const ChatModule: React.FC<ChatModuleProps> = ({
       return;
     }
     try {
-      await setDoc(doc(db, 'userFriends', userId, 'list', cleanUid), {
-        ownerId: userId,
-        friendUid: cleanUid,
-        friendName: (cleanName || '멤버').slice(0, 40),
-        createdAt: serverTimestamp(),
-      });
+      const friendRef = doc(db, 'userFriends', userId, 'list', cleanUid);
+      const existingSnap = await getDoc(friendRef);
+      const safeName = (cleanName || '멤버').slice(0, 40);
+      if (existingSnap.exists()) {
+        await updateDoc(friendRef, { friendName: safeName });
+      } else {
+        await setDoc(friendRef, {
+          ownerId: userId,
+          friendUid: cleanUid,
+          friendName: safeName,
+          createdAt: serverTimestamp(),
+        });
+      }
       setFriendUidInput('');
       setFriendNameInput('');
-      onNotify('친구가 저장되었습니다.');
+      onNotify(existingSnap.exists() ? '친구 정보가 업데이트되었습니다.' : '친구가 저장되었습니다.');
     } catch (err) {
       onNotify(describeChatError(err, '친구 추가 실패'));
     }
