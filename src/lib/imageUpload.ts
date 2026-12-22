@@ -8,6 +8,7 @@ import {
   query,
   serverTimestamp,
   setDoc,
+  where,
 } from 'firebase/firestore';
 import { db } from './firebase';
 
@@ -110,9 +111,17 @@ export async function compressImageToDataUrl(file: File, options: CompressOption
 
 // --- Game Overrides (hidden built-in games & custom thumbnails for any game) ---
 
+let cachedGameOverrides: Record<string, GameOverride> = {};
+
+export function getCachedGameOverrides(): Record<string, GameOverride> {
+  return { ...cachedGameOverrides };
+}
+
 export async function fetchGameOverrides(): Promise<Record<string, GameOverride>> {
   try {
-    const snap = await getDocs(query(collection(db, 'gameOverrides'), limit(50)));
+    const snap = await getDocs(
+      query(collection(db, 'gameOverrides'), where('hidden', 'in', [true, false]), limit(50)),
+    );
     const map: Record<string, GameOverride> = {};
     snap.docs.forEach((d) => {
       const v = d.data() as Partial<GameOverride>;
@@ -124,9 +133,11 @@ export async function fetchGameOverrides(): Promise<Record<string, GameOverride>
           : undefined,
       };
     });
-    return map;
-  } catch {
-    return {};
+    cachedGameOverrides = map;
+    return { ...map };
+  } catch (err) {
+    console.error('fetchGameOverrides failed:', err);
+    return { ...cachedGameOverrides };
   }
 }
 
@@ -143,6 +154,10 @@ export async function saveGameOverrideThumbnail(
     updatedBy,
     updatedAt: serverTimestamp(),
   });
+  cachedGameOverrides = {
+    ...cachedGameOverrides,
+    [gameId]: { gameId, hidden: Boolean(currentHidden), thumbnailData },
+  };
 }
 
 export async function setGameOverrideHidden(
@@ -161,6 +176,14 @@ export async function setGameOverrideHidden(
     payload.thumbnailData = existingThumbnail;
   }
   await setDoc(doc(db, 'gameOverrides', gameId), payload);
+  cachedGameOverrides = {
+    ...cachedGameOverrides,
+    [gameId]: {
+      gameId,
+      hidden: Boolean(hidden),
+      thumbnailData: existingThumbnail,
+    },
+  };
 }
 
 export async function clearGameOverrideThumbnail(
@@ -170,6 +193,9 @@ export async function clearGameOverrideThumbnail(
 ): Promise<void> {
   if (!currentHidden) {
     await deleteDoc(doc(db, 'gameOverrides', gameId)).catch(() => {});
+    const next = { ...cachedGameOverrides };
+    delete next[gameId];
+    cachedGameOverrides = next;
     return;
   }
   await setDoc(doc(db, 'gameOverrides', gameId), {
@@ -178,10 +204,17 @@ export async function clearGameOverrideThumbnail(
     updatedBy,
     updatedAt: serverTimestamp(),
   });
+  cachedGameOverrides = {
+    ...cachedGameOverrides,
+    [gameId]: { gameId, hidden: true },
+  };
 }
 
 export async function deleteGameOverride(gameId: string): Promise<void> {
   await deleteDoc(doc(db, 'gameOverrides', gameId)).catch(() => {});
+  const next = { ...cachedGameOverrides };
+  delete next[gameId];
+  cachedGameOverrides = next;
 }
 
 // --- Personal Dashboard Hero Banner ---

@@ -42,6 +42,7 @@ import {
   compressImageToDataUrl,
   deleteGameOverride,
   fetchGameOverrides,
+  getCachedGameOverrides,
   saveGameOverrideThumbnail,
   setGameOverrideHidden,
   type GameOverride,
@@ -287,7 +288,9 @@ export const GamesModule: React.FC<GamesModuleProps> = ({
   const [genre, setGenre] = useState<string>('전체');
   const [search, setSearch] = useState('');
   const [firestoreGames, setFirestoreGames] = useState<GameEntry[]>([]);
-  const [overrides, setOverrides] = useState<Record<string, GameOverride>>({});
+  const [overrides, setOverrides] = useState<Record<string, GameOverride>>(() =>
+    getCachedGameOverrides(),
+  );
   const [activeGame, setActiveGame] = useState<GameEntry | null>(null);
   const [loadedHtml, setLoadedHtml] = useState<string>('');
   const [loadingGame, setLoadingGame] = useState(false);

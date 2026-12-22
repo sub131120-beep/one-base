@@ -22,6 +22,7 @@ import {
   deleteUserBanner,
   fetchGameOverrides,
   fetchUserBanner,
+  getCachedGameOverrides,
   getCachedUserBanner,
   saveUserBanner,
   type GameOverride,
@@ -77,7 +78,9 @@ export const DashboardModule: React.FC<DashboardModuleProps> = ({
     isSignedIn && userId !== 'guest' ? getCachedUserBanner(userId) : null,
   );
   const [uploadingBanner, setUploadingBanner] = useState(false);
-  const [gameOverrides, setGameOverrides] = useState<Record<string, GameOverride>>({});
+  const [gameOverrides, setGameOverrides] = useState<Record<string, GameOverride>>(() =>
+    getCachedGameOverrides(),
+  );
   const bannerInputRef = React.useRef<HTMLInputElement | null>(null);
   const today = new Date().toISOString().slice(0, 10);
   const checkedInToday = wallet?.lastCheckIn === today;
