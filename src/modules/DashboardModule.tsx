@@ -140,9 +140,10 @@ export const DashboardModule: React.FC<DashboardModuleProps> = ({
         </div>
       );
     } else if (w.id === 'games') {
-      body = (
+      const safeGames = Array.isArray(games) ? games : [];
+      body = safeGames.length > 0 ? (
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2">
-          {games.slice(0, 2).map((g) => (
+          {safeGames.slice(0, 2).map((g) => (
             <button
               key={g.id}
               onClick={() => onNavigate('games')}
@@ -161,6 +162,17 @@ export const DashboardModule: React.FC<DashboardModuleProps> = ({
               </div>
             </button>
           ))}
+        </div>
+      ) : (
+        <div className="space-y-2 pt-2">
+          <p className="text-sm text-[#94A3B8]">Game Center에서 내장 게임과 랭킹을 바로 즐기실 수 있습니다.</p>
+          <button
+            onClick={() => onNavigate('games')}
+            className="inline-flex items-center gap-2 text-sm text-[#818CF8] hover:text-[#A5B4FC] transition-colors"
+          >
+            <Gamepad2 className="w-4 h-4" />
+            Game Center 열기
+          </button>
         </div>
       );
     } else if (w.id === 'events') {
@@ -188,9 +200,10 @@ export const DashboardModule: React.FC<DashboardModuleProps> = ({
         <p className="text-sm text-[#94A3B8] pt-2">진행 중인 이벤트가 없습니다.</p>
       );
     } else if (w.id === 'notices') {
-      body = (
+      const safeNotices = Array.isArray(notices) ? notices : [];
+      body = safeNotices.length > 0 ? (
         <div className="divide-y divide-[#1F2D45] pt-1">
-          {notices.slice(0, 3).map((n) => (
+          {safeNotices.slice(0, 3).map((n) => (
             <div key={n.id} className="py-2.5">
               <p className="text-sm text-[#E5E7EB] font-medium">{n.title}</p>
               <p className="text-xs text-[#94A3B8] mt-0.5 line-clamp-1">{n.body}</p>
@@ -200,6 +213,8 @@ export const DashboardModule: React.FC<DashboardModuleProps> = ({
             </div>
           ))}
         </div>
+      ) : (
+        <p className="text-sm text-[#94A3B8] pt-2">등록된 공지사항이 없습니다.</p>
       );
     } else if (w.id === 'quick') {
       const items: { id: ModuleId; label: string; icon: React.ReactNode }[] = [

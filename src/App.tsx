@@ -59,6 +59,54 @@ const DEFAULT_WIDGETS: DashboardWidgetConfig[] = [
   { id: 'notices', label: '공지 및 알림', visible: true, size: 'wide' },
 ];
 
+const BUILTIN_FALLBACK_GAMES: GameEntry[] = [
+  {
+    id: 'game-cube-match',
+    title: '큐브 매치 아케이드',
+    genre: '아케이드',
+    description: '빛나는 타일을 빠르게 눌러 연속 점수를 기록하는 내장 웹게임입니다.',
+    creatorName: 'One.base Studio',
+    creatorId: 'onebase-system',
+    version: '1.2.0',
+    thumbnail: '/src/assets/images/onebase_game_arcade_1797854531650.jpg',
+    builtinType: 'cube_match',
+    plays: 0,
+    favorites: 0,
+    createdAt: '2026-01-01T00:00:00.000Z',
+    updatedAt: '2026-01-01T00:00:00.000Z',
+  },
+  {
+    id: 'game-obsidian-drift',
+    title: '옵시디언 드리프트',
+    genre: '레이싱',
+    description: '장애물을 피해 최대한 멀리 주행하는 반응형 아케이드 레이싱 게임입니다.',
+    creatorName: 'One.base Studio',
+    creatorId: 'onebase-system',
+    version: '1.1.0',
+    thumbnail: '/src/assets/images/onebase_game_drift_1797854530618.jpg',
+    builtinType: 'obsidian_drift',
+    plays: 0,
+    favorites: 0,
+    createdAt: '2026-01-01T00:00:00.000Z',
+    updatedAt: '2026-01-01T00:00:00.000Z',
+  },
+  {
+    id: 'game-signal-grid',
+    title: '시그널 그리드',
+    genre: '퍼즐',
+    description: '기억력을 활용해 불빛 패턴을 순서대로 맞추는 퍼즐 게임입니다.',
+    creatorName: 'One.base Studio',
+    creatorId: 'onebase-system',
+    version: '1.0.0',
+    thumbnail: '/src/assets/images/onebase_world_hub_1797854530590.jpg',
+    builtinType: 'signal_grid',
+    plays: 0,
+    favorites: 0,
+    createdAt: '2026-01-01T00:00:00.000Z',
+    updatedAt: '2026-01-01T00:00:00.000Z',
+  },
+];
+
 const NAV_ITEMS: { id: ModuleId; label: string; group: string; icon: React.ReactNode }[] = [
   { id: 'dashboard', label: '홈 대시보드', group: '기본', icon: <Home className="w-4 h-4" /> },
   { id: 'launcher', label: '통합 런처', group: '기본', icon: <Grid className="w-4 h-4" /> },
@@ -107,16 +155,16 @@ function OnebaseApp() {
 
   const refreshGlobal = async () => {
     const [gRes, eRes, nRes, hRes] = await Promise.all([
-      apiFetch<{ games: GameEntry[] }>('/api/games').catch(() => ({ games: [] })),
+      apiFetch<{ games: GameEntry[] }>('/api/games').catch(() => ({ games: BUILTIN_FALLBACK_GAMES })),
       apiFetch<{ events: EventEntry[] }>('/api/events').catch(() => ({ events: [] })),
       apiFetch<{ notices: NoticeItem[] }>('/api/notices').catch(() => ({ notices: [] })),
       apiFetch<{ onlineCount: number; lockdown: boolean }>('/api/health').catch(() => ({ onlineCount: 1, lockdown: false })),
     ]);
-    setGames(gRes.games);
-    setEvents(eRes.events);
-    setNotices(nRes.notices);
-    setOnlineCount(hRes.onlineCount || 1);
-    setLockdownBanner(hRes.lockdown ? '긴급 보안 잠금이 활성화되어 일부 요청이 제한됩니다.' : null);
+    setGames(Array.isArray(gRes?.games) && gRes.games.length > 0 ? gRes.games : BUILTIN_FALLBACK_GAMES);
+    setEvents(Array.isArray(eRes?.events) ? eRes.events : []);
+    setNotices(Array.isArray(nRes?.notices) ? nRes.notices : []);
+    setOnlineCount(typeof hRes?.onlineCount === 'number' ? hRes.onlineCount : 1);
+    setLockdownBanner(hRes?.lockdown ? '긴급 보안 잠금이 활성화되어 일부 요청이 제한됩니다.' : null);
   };
 
   const refreshWallet = async (uid?: string, name?: string) => {
@@ -125,9 +173,9 @@ function OnebaseApp() {
     const res = await apiFetch<{ wallet: WalletAccount; transactions: PointTx[] }>(
       `/api/wallet/${encodeURIComponent(id)}?name=${encodeURIComponent(name || displayName)}`,
     ).catch(() => null);
-    if (res) {
+    if (res?.wallet) {
       setWallet(res.wallet);
-      setTransactions(res.transactions);
+      setTransactions(Array.isArray(res.transactions) ? res.transactions : []);
     }
   };
 

@@ -194,6 +194,10 @@ export async function apiFetch<T>(
     headers.Authorization = `Bearer ${adminToken}`;
   }
   const res = await fetch(path, { ...options, headers });
+  const contentType = res.headers.get('content-type') || '';
+  if (!contentType.includes('application/json')) {
+    throw new Error('이 기능은 백엔드 서버 연결이 필요합니다.');
+  }
   const data = await res.json().catch(() => ({}));
   if (!res.ok) {
     throw new Error((data as { error?: string }).error || `요청 실패 (${res.status})`);

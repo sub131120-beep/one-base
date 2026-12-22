@@ -58,9 +58,9 @@ export const DownloadsModule: React.FC<DownloadsModuleProps> = ({
       comments: Record<string, { id: string; author: string; text: string }[]>;
       categories: string[];
     }>('/api/downloads');
-    setItems(res.items);
-    setComments(res.comments);
-    if (Array.isArray(res.categories) && res.categories.length > 0) {
+    setItems(Array.isArray(res?.items) ? res.items : []);
+    setComments(res?.comments && typeof res.comments === 'object' ? res.comments : {});
+    if (Array.isArray(res?.categories) && res.categories.length > 0) {
       setCategories(res.categories);
       if (!res.categories.includes(upCategory)) setUpCategory(res.categories[0]);
     }

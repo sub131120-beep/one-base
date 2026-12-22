@@ -37,7 +37,7 @@ export const ShopPointsModule: React.FC<ShopPointsModuleProps> = ({
 
   const loadShop = async () => {
     const res = await apiFetch<{ items: ShopItem[] }>('/api/shop');
-    setItems(res.items);
+    setItems(Array.isArray(res?.items) ? res.items : []);
   };
 
   useEffect(() => {

@@ -63,9 +63,16 @@ export const LinksModule: React.FC<LinksModuleProps> = ({ userId, isSignedIn, on
       return;
     }
     try {
+      const parsed = safeUrl(url.trim());
+      if (!parsed) {
+        throw new Error('http:// 또는 https://로 시작하는 올바른 주소를 입력해 주세요.');
+      }
       await apiFetch('/api/links/check', {
         method: 'POST',
-        body: JSON.stringify({ url: url.trim() }),
+        body: JSON.stringify({ url: parsed }),
+      }).catch((checkErr) => {
+        const msg = checkErr instanceof Error ? checkErr.message : '';
+        if (!msg.includes('백엔드 서버')) throw checkErr;
       });
       await addDoc(collection(db, 'links'), {
         ownerId: userId,
