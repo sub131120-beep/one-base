@@ -1,5 +1,18 @@
 import React, { useEffect, useState } from 'react';
-import { collection, deleteDoc, doc, getDocs, limit, orderBy, query } from 'firebase/firestore';
+import {
+  addDoc,
+  collection,
+  deleteDoc,
+  doc,
+  getDoc,
+  getDocs,
+  limit,
+  orderBy,
+  query,
+  serverTimestamp,
+  setDoc,
+  updateDoc,
+} from 'firebase/firestore';
 import {
   Activity,
   Ban,
@@ -9,11 +22,15 @@ import {
   RefreshCw,
   Shield,
   ShieldAlert,
+  ShieldCheck,
   Trash2,
   Unlock,
 } from 'lucide-react';
-import { db } from '../lib/firebase';
+import { auth, db } from '../lib/firebase';
 import { apiFetch, formatKoreanDate, type WalletAccount } from '../lib/types';
+
+const FIREBASE_ADMIN_TOKEN = 'firebase-admin';
+const BOOTSTRAP_ADMIN_EMAIL = 'sub13.1120@gmail.com';
 
 interface AdminGateProps {
   userId: string;
@@ -37,19 +54,63 @@ export const AdminAuthGate: React.FC<AdminGateProps> = ({
   children,
 }) => {
   const [setupRequired, setSetupRequired] = useState(false);
+  const [staticMode, setStaticMode] = useState(false);
+  const [firebaseAdminAllowed, setFirebaseAdminAllowed] = useState(false);
+  const [emailVerified, setEmailVerified] = useState(true);
   const [code, setCode] = useState('');
   const [error, setError] = useState('');
   const [checking, setChecking] = useState(true);
 
   useEffect(() => {
+    let active = true;
+    setChecking(true);
+    setError('');
+    const currentUser = auth.currentUser;
+    const isVerified = Boolean(currentUser?.emailVerified);
+    setEmailVerified(isVerified);
+
+    if (adminToken === FIREBASE_ADMIN_TOKEN) {
+      setStaticMode(true);
+      if (!isSignedIn || !isVerified) {
+        onSetAdminToken(null);
+      }
+      setChecking(false);
+      return;
+    }
+
     apiFetch<{ setupRequired: boolean; authenticated: boolean }>('/api/admin/status', {}, adminToken)
       .then((res) => {
+        if (!active) return;
+        setStaticMode(false);
         setSetupRequired(res.setupRequired);
         if (!res.authenticated && adminToken) onSetAdminToken(null);
       })
-      .catch(() => {})
-      .finally(() => setChecking(false));
-  }, [adminToken]);
+      .catch(async () => {
+        if (!active) return;
+        setStaticMode(true);
+        if (!isSignedIn || !userId || !isVerified) {
+          setFirebaseAdminAllowed(false);
+          return;
+        }
+        try {
+          if (email.toLowerCase() === BOOTSTRAP_ADMIN_EMAIL) {
+            setFirebaseAdminAllowed(true);
+            return;
+          }
+          const adminSnap = await getDoc(doc(db, 'admins', userId));
+          if (active) setFirebaseAdminAllowed(adminSnap.exists());
+        } catch {
+          if (active) setFirebaseAdminAllowed(false);
+        }
+      })
+      .finally(() => {
+        if (active) setChecking(false);
+      });
+
+    return () => {
+      active = false;
+    };
+  }, [adminToken, isSignedIn, userId, email]);
 
   if (adminToken) return <>{children}</>;
 
@@ -58,13 +119,35 @@ export const AdminAuthGate: React.FC<AdminGateProps> = ({
       <div className="bg-[#0F1623] border border-[#1F2D45] rounded-2xl p-10 text-center space-y-3">
         <Shield className="w-7 h-7 text-[#818CF8] mx-auto" />
         <h1 className="text-xl font-semibold text-white">관리자 인증 필요</h1>
-        <p className="text-sm text-[#94A3B8]">먼저 이메일/Google 계정으로 로그인한 뒤 관리자 인증 코드를 입력하세요.</p>
+        <p className="text-sm text-[#94A3B8]">먼저 이메일/Google 계정으로 로그인한 뒤 관리자 권한을 확인하세요.</p>
         <button onClick={onOpenAuth} className="px-5 py-2.5 text-sm font-medium bg-[#6366F1] text-white rounded-lg">
           로그인하기
         </button>
       </div>
     );
   }
+
+  const handleFirebaseAdminEnter = async () => {
+    setError('');
+    const currentUser = auth.currentUser;
+    if (!currentUser?.emailVerified) {
+      setError('이메일 인증이 완료된 계정만 관리자 콘솔에 접근할 수 있습니다. Google 로그인을 이용하거나 메일함 인증을 완료해 주세요.');
+      return;
+    }
+    try {
+      const allowed =
+        email.toLowerCase() === BOOTSTRAP_ADMIN_EMAIL ||
+        (await getDoc(doc(db, 'admins', userId))).exists();
+      if (!allowed) {
+        setError('현재 계정은 관리자 권한이 등록되어 있지 않습니다. 관리자 계정으로 로그인해 주세요.');
+        return;
+      }
+      onSetAdminToken(FIREBASE_ADMIN_TOKEN);
+      onNotify('Firebase 관리자 권한이 확인되었습니다.');
+    } catch {
+      setError('관리자 권한 확인 중 오류가 발생했습니다. 잠시 후 다시 시도해 주세요.');
+    }
+  };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -82,6 +165,55 @@ export const AdminAuthGate: React.FC<AdminGateProps> = ({
       setError(err instanceof Error ? err.message : '인증 실패');
     }
   };
+
+  if (staticMode) {
+    return (
+      <div className="max-w-md mx-auto bg-[#0F1623] border border-[#1F2D45] rounded-2xl p-6 space-y-5">
+        <div className="space-y-1.5">
+          <h1 className="text-lg font-semibold text-white flex items-center gap-2">
+            <ShieldCheck className="w-4 h-4 text-[#818CF8]" />
+            Firebase 관리자 인증
+          </h1>
+          <p className="text-xs text-[#94A3B8] leading-relaxed">
+            현재 정적 배포 환경에서는 Firebase 계정 및 Firestore 보안 규칙으로 관리자 권한을 직접 검증합니다.
+          </p>
+        </div>
+        {checking ? (
+          <p className="text-xs text-[#94A3B8]">관리자 권한 확인 중...</p>
+        ) : !emailVerified ? (
+          <p className="text-xs text-amber-300 leading-relaxed">
+            계정 <span className="text-white">{email}</span>의 이메일 인증이 완료되지 않았습니다. Google 로그인을 사용하거나 인증 메일을 먼저 확인해 주세요.
+          </p>
+        ) : firebaseAdminAllowed ? (
+          <div className="space-y-3">
+            <div className="bg-[#080C14] border border-[#1F2D45] rounded-lg px-3.5 py-2.5 text-xs text-[#CBD5E1]">
+              확인된 관리자 계정: <span className="text-white font-medium">{email}</span>
+            </div>
+            {error && <p className="text-xs text-red-400">{error}</p>}
+            <button
+              onClick={handleFirebaseAdminEnter}
+              className="w-full py-2.5 text-sm font-medium bg-[#6366F1] text-white rounded-lg hover:bg-[#4F46E5]"
+            >
+              관리자 콘솔 진입
+            </button>
+          </div>
+        ) : (
+          <div className="space-y-3">
+            <p className="text-xs text-red-300 leading-relaxed">
+              계정 <span className="text-white">{email}</span>에는 관리자 권한이 없습니다.{' '}
+              <span className="text-white">{BOOTSTRAP_ADMIN_EMAIL}</span> 또는 등록된 관리자 계정으로 로그인해 주세요.
+            </p>
+            <button
+              onClick={onOpenAuth}
+              className="w-full py-2.5 text-sm font-medium bg-[#172033] text-white rounded-lg hover:bg-[#1F2D45]"
+            >
+              다른 계정으로 로그인
+            </button>
+          </div>
+        )}
+      </div>
+    );
+  }
 
   return (
     <div className="max-w-md mx-auto bg-[#0F1623] border border-[#1F2D45] rounded-2xl p-6 space-y-5">
@@ -141,8 +273,14 @@ export const AdminConsoleView: React.FC<{
   onLogoutAdmin: () => void;
   onRefreshGlobal: () => void;
 }> = ({ adminToken, onNotify, onLogoutAdmin, onRefreshGlobal }) => {
+  const isFirebaseMode = adminToken === FIREBASE_ADMIN_TOKEN;
   const [data, setData] = useState<AdminOverview | null>(null);
   const [communityPosts, setCommunityPosts] = useState<{ id: string; title: string; board: string; authorName: string }[]>([]);
+  const [fbProfiles, setFbProfiles] = useState<{ uid: string; nickname: string; points: number; level: number; status: string }[]>([]);
+  const [fbChannels, setFbChannels] = useState<{ id: string; name: string; kind: string }[]>([]);
+  const [fbReports, setFbReports] = useState<{ id: string; targetType: string; targetId: string; reason: string; status: string }[]>([]);
+  const [fbAdmins, setFbAdmins] = useState<{ uid: string; note?: string }[]>([]);
+  const [newAdminUid, setNewAdminUid] = useState('');
   const [newCategory, setNewCategory] = useState('');
   const [noticeTitle, setNoticeTitle] = useState('');
   const [noticeBody, setNoticeBody] = useState('');
@@ -153,8 +291,57 @@ export const AdminConsoleView: React.FC<{
   const [adjustReason, setAdjustReason] = useState('운영 보상');
 
   const load = async () => {
-    const res = await apiFetch<AdminOverview>('/api/admin/overview', {}, adminToken);
-    setData(res);
+    if (!isFirebaseMode) {
+      const res = await apiFetch<AdminOverview>('/api/admin/overview', {}, adminToken);
+      setData(res);
+    } else {
+      setData(null);
+      const [profSnap, chSnap, repSnap, admSnap] = await Promise.all([
+        getDocs(query(collection(db, 'profiles'), limit(50))).catch(() => null),
+        getDocs(query(collection(db, 'chatChannels'), limit(50))).catch(() => null),
+        getDocs(query(collection(db, 'reports'), limit(50))).catch(() => null),
+        getDocs(query(collection(db, 'admins'), limit(50))).catch(() => null),
+      ]);
+      if (profSnap) {
+        setFbProfiles(
+          profSnap.docs.map((d) => {
+            const v = d.data() as { nickname?: string; points?: number; level?: number; status?: string };
+            return {
+              uid: d.id,
+              nickname: v.nickname || '멤버',
+              points: typeof v.points === 'number' ? v.points : 0,
+              level: typeof v.level === 'number' ? v.level : 1,
+              status: v.status || 'active',
+            };
+          }),
+        );
+      }
+      if (chSnap) {
+        setFbChannels(
+          chSnap.docs.map((d) => {
+            const v = d.data() as { name?: string; kind?: string };
+            return { id: d.id, name: v.name || d.id, kind: v.kind || 'public' };
+          }),
+        );
+      }
+      if (repSnap) {
+        setFbReports(
+          repSnap.docs.map((d) => {
+            const v = d.data() as { targetType?: string; targetId?: string; reason?: string; status?: string };
+            return {
+              id: d.id,
+              targetType: v.targetType || 'post',
+              targetId: v.targetId || '',
+              reason: v.reason || '',
+              status: v.status || 'open',
+            };
+          }),
+        );
+      }
+      if (admSnap) {
+        setFbAdmins(admSnap.docs.map((d) => ({ uid: d.id, note: (d.data() as { email?: string }).email })));
+      }
+    }
     try {
       const q = query(collection(db, 'posts'), orderBy('createdAt', 'desc'), limit(40));
       const snap = await getDocs(q);
@@ -226,9 +413,75 @@ export const AdminConsoleView: React.FC<{
     }
   };
 
+  const handleDeleteChannel = async (id: string) => {
+    try {
+      await deleteDoc(doc(db, 'chatChannels', id));
+      setFbChannels((prev) => prev.filter((c) => c.id !== id));
+      onNotify('채팅 채널이 삭제되었습니다.');
+    } catch {
+      onNotify('채널 삭제 권한을 확인해 주세요.');
+    }
+  };
+
+  const handleResolveReport = async (id: string, status: 'resolved' | 'dismissed') => {
+    try {
+      await updateDoc(doc(db, 'reports', id), { status });
+      setFbReports((prev) => prev.map((r) => (r.id === id ? { ...r, status } : r)));
+      onNotify(status === 'resolved' ? '신고가 처리 완료되었습니다.' : '신고가 기각되었습니다.');
+    } catch {
+      onNotify('신고 상태 변경에 실패했습니다.');
+    }
+  };
+
+  const handleAddAdmin = async (e: React.FormEvent) => {
+    e.preventDefault();
+    const uid = newAdminUid.trim();
+    if (!/^[a-zA-Z0-9_-]{1,128}$/.test(uid)) {
+      onNotify('올바른 Firebase UID 형식을 입력해 주세요.');
+      return;
+    }
+    try {
+      await setDoc(doc(db, 'admins', uid), { uid, role: 'admin', addedAt: serverTimestamp() });
+      setNewAdminUid('');
+      onNotify('관리자 UID가 등록되었습니다.');
+      await load();
+    } catch {
+      onNotify('관리자 등록 권한을 확인해 주세요.');
+    }
+  };
+
+  const handleRemoveAdmin = async (uid: string) => {
+    try {
+      await deleteDoc(doc(db, 'admins', uid));
+      setFbAdmins((prev) => prev.filter((a) => a.uid !== uid));
+      onNotify('관리자 권한이 해제되었습니다.');
+    } catch {
+      onNotify('관리자 해제에 실패했습니다.');
+    }
+  };
+
   const publishNotice = async (e: React.FormEvent) => {
     e.preventDefault();
     try {
+      if (isFirebaseMode) {
+        const u = auth.currentUser;
+        await addDoc(collection(db, 'posts'), {
+          authorId: u?.uid || 'admin',
+          authorName: u?.displayName || 'One.base 관리자',
+          board: 'notice',
+          title: noticeTitle.trim(),
+          content: noticeBody.trim(),
+          likesCount: 0,
+          commentsCount: 0,
+          createdAt: serverTimestamp(),
+          updatedAt: serverTimestamp(),
+        });
+        setNoticeTitle('');
+        setNoticeBody('');
+        onNotify('커뮤니티 공지 게시판에 공지가 등록되었습니다.');
+        await load();
+        return;
+      }
       await apiFetch('/api/admin/notices', {
         method: 'POST',
         body: JSON.stringify({ title: noticeTitle, body: noticeBody }),
@@ -271,6 +524,21 @@ export const AdminConsoleView: React.FC<{
     e.preventDefault();
     if (!adjustUid) return;
     try {
+      if (isFirebaseMode) {
+        const target = fbProfiles.find((p) => p.uid === adjustUid);
+        if (!target) {
+          onNotify('해당 UID의 프로필을 찾을 수 없습니다.');
+          return;
+        }
+        const nextPoints = Math.max(0, target.points + Number(adjustAmount));
+        await updateDoc(doc(db, 'profiles', adjustUid), {
+          points: nextPoints,
+          updatedAt: serverTimestamp(),
+        });
+        onNotify(`포인트가 ${nextPoints} P로 반영되었습니다.`);
+        await load();
+        return;
+      }
       await apiFetch(`/api/admin/users/${adjustUid}/points`, {
         method: 'POST',
         body: JSON.stringify({ amount: Number(adjustAmount), reason: adjustReason }),
@@ -284,6 +552,16 @@ export const AdminConsoleView: React.FC<{
 
   const setUserStatus = async (uid: string, status: WalletAccount['status']) => {
     try {
+      if (isFirebaseMode) {
+        const fbStatus = status === 'active' ? 'active' : 'suspended';
+        await updateDoc(doc(db, 'profiles', uid), {
+          status: fbStatus,
+          updatedAt: serverTimestamp(),
+        });
+        onNotify('사용자 상태가 Firestore에 반영되었습니다.');
+        await load();
+        return;
+      }
       await apiFetch(`/api/admin/users/${uid}/status`, {
         method: 'POST',
         body: JSON.stringify({ status, reason: status === 'active' ? '정상 복구' : '운영 정책 위반' }),
@@ -308,12 +586,20 @@ export const AdminConsoleView: React.FC<{
       </div>
 
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-        {[
-          { label: '등록 계정', value: data?.users.length ?? 0 },
-          { label: '게임 콘텐츠', value: data?.gamesCount ?? 0 },
-          { label: '다운로드 항목', value: data?.downloadsCount ?? 0 },
-          { label: '채팅 메시지', value: data?.messagesCount ?? 0 },
-        ].map((k) => (
+        {(isFirebaseMode
+          ? [
+              { label: 'Firestore 프로필', value: fbProfiles.length },
+              { label: '커뮤니티 게시물', value: communityPosts.length },
+              { label: '채팅 채널', value: fbChannels.length },
+              { label: '접수된 신고', value: fbReports.filter((r) => r.status === 'open').length },
+            ]
+          : [
+              { label: '등록 계정', value: data?.users.length ?? 0 },
+              { label: '게임 콘텐츠', value: data?.gamesCount ?? 0 },
+              { label: '다운로드 항목', value: data?.downloadsCount ?? 0 },
+              { label: '채팅 메시지', value: data?.messagesCount ?? 0 },
+            ]
+        ).map((k) => (
           <div key={k.label} className="bg-[#0F1623] border border-[#1F2D45] rounded-xl p-4">
             <p className="text-xs text-[#94A3B8]">{k.label}</p>
             <p className="text-2xl font-semibold tabular-nums text-white mt-1">{k.value}</p>
@@ -321,44 +607,51 @@ export const AdminConsoleView: React.FC<{
         ))}
       </div>
 
-      {/* Download Category Manager */}
-      <section className="bg-[#0F1623] border border-[#1F2D45] rounded-xl p-5 space-y-4">
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <div>
-            <h2 className="text-sm font-semibold text-white">다운로드 카테고리 관리</h2>
-            <p className="text-xs text-[#94A3B8] mt-0.5">추가하거나 삭제한 카테고리는 Download Center에 즉시 반영됩니다.</p>
-          </div>
-          <form onSubmit={handleAddCategory} className="flex items-center gap-2">
-            <input
-              value={newCategory}
-              onChange={(e) => setNewCategory(e.target.value)}
-              placeholder="새 카테고리 이름"
-              className="px-3 py-1.5 text-xs bg-[#080C14] border border-[#23324B] rounded-lg text-white w-44"
-            />
-            <button
-              type="submit"
-              className="inline-flex items-center gap-1 px-3 py-1.5 text-xs font-medium bg-[#6366F1] text-white rounded-lg hover:bg-[#4F46E5]"
-            >
-              <Plus className="w-3.5 h-3.5" />
-              추가
-            </button>
-          </form>
+      {isFirebaseMode && (
+        <div className="bg-[#0F1623] border border-[#2E4160] rounded-xl px-4 py-3 text-xs text-[#CBD5E1]">
+          현재 정적 배포(Firebase 직결) 모드로 동작 중입니다. 커뮤니티 게시물·공지·신고·채팅 채널·회원 프로필/관리자 권한 관리는 실시간으로 저장되며, 다운로드 카테고리·이벤트 서버 관리는 백엔드 서버 연결 시 활성화됩니다.
         </div>
-        <div className="flex flex-wrap gap-2">
-          {(data?.downloadCategories || []).map((cat) => (
-            <div key={cat} className="inline-flex items-center gap-2 px-3 py-1.5 bg-[#080C14] border border-[#23324B] rounded-lg text-xs text-[#F1F5F9]">
-              <span>{cat}</span>
-              <button
-                onClick={() => handleDeleteCategory(cat)}
-                className="text-[#94A3B8] hover:text-red-400"
-                title={`${cat} 삭제`}
-              >
-                <Trash2 className="w-3.5 h-3.5" />
-              </button>
+      )}
+
+      {!isFirebaseMode && (
+        <section className="bg-[#0F1623] border border-[#1F2D45] rounded-xl p-5 space-y-4">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h2 className="text-sm font-semibold text-white">다운로드 카테고리 관리</h2>
+              <p className="text-xs text-[#94A3B8] mt-0.5">추가하거나 삭제한 카테고리는 Download Center에 즉시 반영됩니다.</p>
             </div>
-          ))}
-        </div>
-      </section>
+            <form onSubmit={handleAddCategory} className="flex items-center gap-2">
+              <input
+                value={newCategory}
+                onChange={(e) => setNewCategory(e.target.value)}
+                placeholder="새 카테고리 이름"
+                className="px-3 py-1.5 text-xs bg-[#080C14] border border-[#23324B] rounded-lg text-white w-44"
+              />
+              <button
+                type="submit"
+                className="inline-flex items-center gap-1 px-3 py-1.5 text-xs font-medium bg-[#6366F1] text-white rounded-lg hover:bg-[#4F46E5]"
+              >
+                <Plus className="w-3.5 h-3.5" />
+                추가
+              </button>
+            </form>
+          </div>
+          <div className="flex flex-wrap gap-2">
+            {(data?.downloadCategories || []).map((cat) => (
+              <div key={cat} className="inline-flex items-center gap-2 px-3 py-1.5 bg-[#080C14] border border-[#23324B] rounded-lg text-xs text-[#F1F5F9]">
+                <span>{cat}</span>
+                <button
+                  onClick={() => handleDeleteCategory(cat)}
+                  className="text-[#94A3B8] hover:text-red-400"
+                  title={`${cat} 삭제`}
+                >
+                  <Trash2 className="w-3.5 h-3.5" />
+                </button>
+              </div>
+            ))}
+          </div>
+        </section>
+      )}
 
       {/* Existing Content Deletion Management */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
@@ -386,55 +679,100 @@ export const AdminConsoleView: React.FC<{
           )}
         </section>
 
-        <section className="bg-[#0F1623] border border-[#1F2D45] rounded-xl p-5 space-y-3">
-          <h2 className="text-sm font-semibold text-white">공지 · 다운로드 · 게임 · 이벤트 삭제</h2>
-          <div className="divide-y divide-[#1F2D45] max-h-56 overflow-y-auto text-xs">
-            {(data?.notices || []).map((n) => (
-              <div key={n.id} className="py-2 flex items-center justify-between gap-2">
-                <span className="text-[#E2E8F0] truncate">공지 · {n.title}</span>
-                <button
-                  onClick={() => handleDeleteServerContent('notices', n.id)}
-                  className="px-2.5 py-1 rounded bg-red-950/60 text-red-300 shrink-0"
-                >
-                  삭제
-                </button>
-              </div>
-            ))}
-            {(data?.downloads || []).map((d) => (
-              <div key={d.id} className="py-2 flex items-center justify-between gap-2">
-                <span className="text-[#E2E8F0] truncate">다운로드 · {d.name} ({d.category})</span>
-                <button
-                  onClick={() => handleDeleteServerContent('downloads', d.id)}
-                  className="px-2.5 py-1 rounded bg-red-950/60 text-red-300 shrink-0"
-                >
-                  삭제
-                </button>
-              </div>
-            ))}
-            {(data?.games || []).map((g) => (
-              <div key={g.id} className="py-2 flex items-center justify-between gap-2">
-                <span className="text-[#E2E8F0] truncate">게임 · {g.title}</span>
-                <button
-                  onClick={() => handleDeleteServerContent('games', g.id)}
-                  className="px-2.5 py-1 rounded bg-red-950/60 text-red-300 shrink-0"
-                >
-                  삭제
-                </button>
-              </div>
-            ))}
-            {(data?.events || []).map((ev) => (
-              <div key={ev.id} className="py-2 flex items-center justify-between gap-2">
-                <span className="text-[#E2E8F0] truncate">이벤트 · {ev.title}</span>
-                <button
-                  onClick={() => handleDeleteServerContent('events', ev.id)}
-                  className="px-2.5 py-1 rounded bg-red-950/60 text-red-300 shrink-0"
-                >
-                  삭제
-                </button>
-              </div>
-            ))}
-          </div>
-        </section>
+        {isFirebaseMode ? (
+          <section className="bg-[#0F1623] border border-[#1F2D45] rounded-xl p-5 space-y-3">
+            <h2 className="text-sm font-semibold text-white">채팅 채널 및 신고 관리</h2>
+            <div className="divide-y divide-[#1F2D45] max-h-56 overflow-y-auto text-xs">
+              {fbChannels.map((ch) => (
+                <div key={ch.id} className="py-2 flex items-center justify-between gap-2">
+                  <span className="text-[#E2E8F0] truncate">채널 · #{ch.name} ({ch.kind})</span>
+                  <button
+                    onClick={() => handleDeleteChannel(ch.id)}
+                    className="px-2.5 py-1 rounded bg-red-950/60 text-red-300 shrink-0"
+                  >
+                    삭제
+                  </button>
+                </div>
+              ))}
+              {fbReports.map((r) => (
+                <div key={r.id} className="py-2 flex items-center justify-between gap-2">
+                  <span className="text-[#E2E8F0] truncate">
+                    신고[{r.status}] · {r.targetType} · {r.reason}
+                  </span>
+                  {r.status === 'open' && (
+                    <div className="flex gap-1 shrink-0">
+                      <button
+                        onClick={() => handleResolveReport(r.id, 'resolved')}
+                        className="px-2 py-1 rounded bg-[#172033] text-[#818CF8]"
+                      >
+                        처리
+                      </button>
+                      <button
+                        onClick={() => handleResolveReport(r.id, 'dismissed')}
+                        className="px-2 py-1 rounded bg-[#172033] text-[#94A3B8]"
+                      >
+                        기각
+                      </button>
+                    </div>
+                  )}
+                </div>
+              ))}
+              {fbChannels.length === 0 && fbReports.length === 0 && (
+                <p className="text-xs text-[#94A3B8] py-2">표시할 채널이나 신고가 없습니다.</p>
+              )}
+            </div>
+          </section>
+        ) : (
+          <section className="bg-[#0F1623] border border-[#1F2D45] rounded-xl p-5 space-y-3">
+            <h2 className="text-sm font-semibold text-white">공지 · 다운로드 · 게임 · 이벤트 삭제</h2>
+            <div className="divide-y divide-[#1F2D45] max-h-56 overflow-y-auto text-xs">
+              {(data?.notices || []).map((n) => (
+                <div key={n.id} className="py-2 flex items-center justify-between gap-2">
+                  <span className="text-[#E2E8F0] truncate">공지 · {n.title}</span>
+                  <button
+                    onClick={() => handleDeleteServerContent('notices', n.id)}
+                    className="px-2.5 py-1 rounded bg-red-950/60 text-red-300 shrink-0"
+                  >
+                    삭제
+                  </button>
+                </div>
+              ))}
+              {(data?.downloads || []).map((d) => (
+                <div key={d.id} className="py-2 flex items-center justify-between gap-2">
+                  <span className="text-[#E2E8F0] truncate">다운로드 · {d.name} ({d.category})</span>
+                  <button
+                    onClick={() => handleDeleteServerContent('downloads', d.id)}
+                    className="px-2.5 py-1 rounded bg-red-950/60 text-red-300 shrink-0"
+                  >
+                    삭제
+                  </button>
+                </div>
+              ))}
+              {(data?.games || []).map((g) => (
+                <div key={g.id} className="py-2 flex items-center justify-between gap-2">
+                  <span className="text-[#E2E8F0] truncate">게임 · {g.title}</span>
+                  <button
+                    onClick={() => handleDeleteServerContent('games', g.id)}
+                    className="px-2.5 py-1 rounded bg-red-950/60 text-red-300 shrink-0"
+                  >
+                    삭제
+                  </button>
+                </div>
+              ))}
+              {(data?.events || []).map((ev) => (
+                <div key={ev.id} className="py-2 flex items-center justify-between gap-2">
+                  <span className="text-[#E2E8F0] truncate">이벤트 · {ev.title}</span>
+                  <button
+                    onClick={() => handleDeleteServerContent('events', ev.id)}
+                    className="px-2.5 py-1 rounded bg-red-950/60 text-red-300 shrink-0"
+                  >
+                    삭제
+                  </button>
+                </div>
+              ))}
+            </div>
+          </section>
+        )}
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
@@ -460,27 +798,61 @@ export const AdminConsoleView: React.FC<{
           </button>
         </form>
 
-        <form onSubmit={createEvent} className="bg-[#0F1623] border border-[#1F2D45] rounded-xl p-5 space-y-3">
-          <h2 className="text-sm font-semibold text-white">이벤트 생성</h2>
-          <input
-            value={eventTitle}
-            onChange={(e) => setEventTitle(e.target.value)}
-            placeholder="이벤트 이름"
-            required
-            className="w-full px-3 py-2 text-sm bg-[#080C14] border border-[#23324B] rounded-lg text-white"
-          />
-          <textarea
-            value={eventDesc}
-            onChange={(e) => setEventDesc(e.target.value)}
-            placeholder="이벤트 설명"
-            required
-            rows={2}
-            className="w-full px-3 py-2 text-sm bg-[#080C14] border border-[#23324B] rounded-lg text-white"
-          />
-          <button type="submit" className="px-4 py-2 text-xs font-medium bg-[#6366F1] text-white rounded-lg">
-            이벤트 등록
-          </button>
-        </form>
+        {isFirebaseMode ? (
+          <section className="bg-[#0F1623] border border-[#1F2D45] rounded-xl p-5 space-y-3">
+            <h2 className="text-sm font-semibold text-white">관리자 UID 권한 관리</h2>
+            <form onSubmit={handleAddAdmin} className="flex gap-2">
+              <input
+                value={newAdminUid}
+                onChange={(e) => setNewAdminUid(e.target.value)}
+                placeholder="추가할 사용자 Firebase UID"
+                className="flex-1 px-3 py-2 text-xs bg-[#080C14] border border-[#23324B] rounded-lg text-white"
+              />
+              <button type="submit" className="px-3.5 py-2 text-xs font-medium bg-[#6366F1] text-white rounded-lg">
+                등록
+              </button>
+            </form>
+            <div className="divide-y divide-[#1F2D45] max-h-36 overflow-y-auto text-xs">
+              <div className="py-2 flex justify-between text-[#CBD5E1]">
+                <span>기본 관리자 · {BOOTSTRAP_ADMIN_EMAIL}</span>
+                <span className="text-[#818CF8]">고정</span>
+              </div>
+              {fbAdmins.map((a) => (
+                <div key={a.uid} className="py-2 flex items-center justify-between gap-2">
+                  <span className="text-[#E2E8F0] truncate">{a.uid}{a.note ? ` (${a.note})` : ''}</span>
+                  <button
+                    onClick={() => handleRemoveAdmin(a.uid)}
+                    className="px-2 py-1 rounded bg-red-950/60 text-red-300 shrink-0"
+                  >
+                    해제
+                  </button>
+                </div>
+              ))}
+            </div>
+          </section>
+        ) : (
+          <form onSubmit={createEvent} className="bg-[#0F1623] border border-[#1F2D45] rounded-xl p-5 space-y-3">
+            <h2 className="text-sm font-semibold text-white">이벤트 생성</h2>
+            <input
+              value={eventTitle}
+              onChange={(e) => setEventTitle(e.target.value)}
+              placeholder="이벤트 이름"
+              required
+              className="w-full px-3 py-2 text-sm bg-[#080C14] border border-[#23324B] rounded-lg text-white"
+            />
+            <textarea
+              value={eventDesc}
+              onChange={(e) => setEventDesc(e.target.value)}
+              placeholder="이벤트 설명"
+              required
+              rows={2}
+              className="w-full px-3 py-2 text-sm bg-[#080C14] border border-[#23324B] rounded-lg text-white"
+            />
+            <button type="submit" className="px-4 py-2 text-xs font-medium bg-[#6366F1] text-white rounded-lg">
+              이벤트 등록
+            </button>
+          </form>
+        )}
       </div>
 
       {/* User Management & Point Adjust */}
@@ -511,7 +883,16 @@ export const AdminConsoleView: React.FC<{
         </form>
 
         <div className="divide-y divide-[#1F2D45]">
-          {(data?.users || []).map((u) => (
+          {(isFirebaseMode
+            ? fbProfiles.map((p) => ({
+                uid: p.uid,
+                displayName: p.nickname,
+                points: p.points,
+                level: p.level,
+                status: p.status,
+              }))
+            : data?.users || []
+          ).map((u) => (
             <div key={u.uid} className="py-3 flex flex-wrap items-center justify-between gap-2 text-xs">
               <div>
                 <p className="text-white font-medium">
@@ -546,24 +927,25 @@ export const AdminConsoleView: React.FC<{
         </div>
       </section>
 
-      {/* Audit Logs */}
-      <section className="bg-[#0F1623] border border-[#1F2D45] rounded-xl overflow-hidden">
-        <div className="px-5 py-3.5 border-b border-[#1F2D45]">
-          <h2 className="text-sm font-semibold text-white">관리자 감사 로그</h2>
-        </div>
-        <div className="divide-y divide-[#1F2D45] max-h-64 overflow-y-auto">
-          {(data?.auditLogs || []).map((log) => (
-            <div key={log.id} className="px-5 py-2.5 text-xs flex flex-wrap justify-between gap-2">
-              <span className="text-[#E2E8F0]">
-                {log.action} · {log.target} · {log.detail}
-              </span>
-              <span className="text-[#64748B] tabular-nums">
-                {log.actorEmail} · {formatKoreanDate(log.createdAt)}
-              </span>
-            </div>
-          ))}
-        </div>
-      </section>
+      {!isFirebaseMode && (
+        <section className="bg-[#0F1623] border border-[#1F2D45] rounded-xl overflow-hidden">
+          <div className="px-5 py-3.5 border-b border-[#1F2D45]">
+            <h2 className="text-sm font-semibold text-white">관리자 감사 로그</h2>
+          </div>
+          <div className="divide-y divide-[#1F2D45] max-h-64 overflow-y-auto">
+            {(data?.auditLogs || []).map((log) => (
+              <div key={log.id} className="px-5 py-2.5 text-xs flex flex-wrap justify-between gap-2">
+                <span className="text-[#E2E8F0]">
+                  {log.action} · {log.target} · {log.detail}
+                </span>
+                <span className="text-[#64748B] tabular-nums">
+                  {log.actorEmail} · {formatKoreanDate(log.createdAt)}
+                </span>
+              </div>
+            ))}
+          </div>
+        </section>
+      )}
     </div>
   );
 };
@@ -592,12 +974,29 @@ export const SecurityConsoleView: React.FC<{
   adminToken: string;
   onNotify: (msg: string) => void;
 }> = ({ adminToken, onNotify }) => {
+  const isFirebaseMode = adminToken === FIREBASE_ADMIN_TOKEN;
   const [status, setStatus] = useState<SecurityStatus | null>(null);
+  const [fbStats, setFbStats] = useState({ profiles: 0, posts: 0, channels: 0, openReports: 0 });
   const [ipInput, setIpInput] = useState('');
   const [lockReason, setLockReason] = useState('비정상 요청 급증 탐지로 인한 긴급 보호');
   const [rateLimit, setRateLimit] = useState(180);
 
   const load = async () => {
+    if (isFirebaseMode) {
+      const [p, po, ch, r] = await Promise.all([
+        getDocs(query(collection(db, 'profiles'), limit(100))).catch(() => null),
+        getDocs(query(collection(db, 'posts'), limit(100))).catch(() => null),
+        getDocs(query(collection(db, 'chatChannels'), limit(100))).catch(() => null),
+        getDocs(query(collection(db, 'reports'), limit(100))).catch(() => null),
+      ]);
+      setFbStats({
+        profiles: p?.size ?? 0,
+        posts: po?.size ?? 0,
+        channels: ch?.size ?? 0,
+        openReports: r ? r.docs.filter((d) => (d.data() as { status?: string }).status === 'open').length : 0,
+      });
+      return;
+    }
     const res = await apiFetch<SecurityStatus>('/api/security/status', {}, adminToken);
     setStatus(res);
     setRateLimit(res.rateLimitPerMin);
@@ -643,6 +1042,52 @@ export const SecurityConsoleView: React.FC<{
       onNotify(err instanceof Error ? err.message : '백업 실패');
     }
   };
+
+  if (isFirebaseMode) {
+    return (
+      <div className="space-y-6">
+        <div className="flex flex-wrap items-center justify-between gap-4">
+          <div>
+            <h1 className="text-2xl font-semibold text-white">One.base Security Console</h1>
+            <p className="text-sm text-[#94A3B8] mt-1">
+              정적 배포 환경에서는 Firebase Authentication과 Firestore 보안 규칙으로 데이터를 보호합니다.
+            </p>
+          </div>
+          <button
+            onClick={load}
+            className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs bg-[#172033] text-white rounded-lg"
+          >
+            <RefreshCw className="w-3.5 h-3.5" />
+            새로고침
+          </button>
+        </div>
+
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
+          {[
+            { label: '보호된 프로필', value: fbStats.profiles },
+            { label: '커뮤니티 게시물', value: fbStats.posts },
+            { label: '채팅 채널', value: fbStats.channels },
+            { label: '미처리 신고', value: fbStats.openReports },
+          ].map((m) => (
+            <div key={m.label} className="bg-[#0F1623] border border-[#1F2D45] rounded-xl p-4">
+              <p className="text-xs text-[#94A3B8]">{m.label}</p>
+              <p className="text-2xl font-semibold tabular-nums text-white mt-1">{m.value}</p>
+            </div>
+          ))}
+        </div>
+
+        <section className="bg-[#0F1623] border border-[#1F2D45] rounded-xl p-5 space-y-3 text-xs text-[#CBD5E1]">
+          <h2 className="text-sm font-semibold text-white flex items-center gap-2">
+            <ShieldCheck className="w-4 h-4 text-[#818CF8]" />
+            적용 중인 보안 정책
+          </h2>
+          <p>• 모든 미정의 경로는 기본 거부(Default Deny) 규칙으로 차단됩니다.</p>
+          <p>• 쓰기·삭제·관리자 작업은 이메일 인증이 완료된 Firebase 계정과 서버측 규칙(`isAdmin()`)으로 검증됩니다.</p>
+          <p>• IP 방화벽·요청 속도 제한·긴급 서버 잠금·스냅샷 백업은 Node.js 백엔드 서버 연결 시 활성화됩니다.</p>
+        </section>
+      </div>
+    );
+  }
 
   return (
     <div className="space-y-6">
