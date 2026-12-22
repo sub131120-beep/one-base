@@ -534,5 +534,97 @@ service cloud.firestore {
         && incoming().createdAt == request.time;
       allow delete: if isValidId(userId) && isValidId(friendUid) && isVerified() && (isOwner(userId) || isAdmin());
     }
+
+    function isValidShopItem(data) {
+      return data.keys().hasAll(['name', 'description', 'category', 'price', 'stock', 'limitPerUser', 'previewStyle', 'deliveryType', 'active', 'createdBy', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['name', 'description', 'category', 'price', 'stock', 'limitPerUser', 'previewStyle', 'deliveryType', 'active', 'createdBy', 'createdAt', 'updatedAt'])
+        && data.name is string && data.name.size() >= 1 && data.name.size() <= 60
+        && data.description is string && data.description.size() <= 300
+        && data.category in ['테마', '배지', '칭호', '프로필 장식', '위젯', '게임 보상', '제작자 상품']
+        && data.price is number && data.price >= 0 && data.price <= 1000000
+        && data.stock is number && data.stock >= 0 && data.stock <= 100000
+        && data.limitPerUser is number && data.limitPerUser >= 1 && data.limitPerUser <= 100
+        && data.previewStyle is string && data.previewStyle.size() <= 120
+        && data.deliveryType is string && data.deliveryType.size() <= 40
+        && data.active is bool
+        && isValidId(data.createdBy)
+        && isValidTimestamp(data.createdAt)
+        && isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidCustomGame(data) {
+      return data.keys().hasAll(['title', 'genre', 'description', 'version', 'creatorId', 'creatorName', 'sourceKind', 'fileName', 'sizeBytes', 'chunkCount', 'plays', 'active', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['title', 'genre', 'description', 'version', 'creatorId', 'creatorName', 'sourceKind', 'fileName', 'sizeBytes', 'chunkCount', 'plays', 'active', 'createdAt', 'updatedAt'])
+        && data.title is string && data.title.size() >= 1 && data.title.size() <= 80
+        && data.genre in ['아케이드', '퍼즐', '레이싱', '전략', '사용자 제작']
+        && data.description is string && data.description.size() >= 1 && data.description.size() <= 400
+        && data.version is string && data.version.size() >= 1 && data.version.size() <= 24
+        && isValidId(data.creatorId)
+        && data.creatorName is string && data.creatorName.size() >= 1 && data.creatorName.size() <= 40
+        && data.sourceKind in ['single_html', 'zip_bundle']
+        && data.fileName is string && data.fileName.size() >= 1 && data.fileName.size() <= 120
+        && data.sizeBytes is number && data.sizeBytes >= 1 && data.sizeBytes <= 4194304
+        && data.chunkCount is number && data.chunkCount >= 1 && data.chunkCount <= 20
+        && data.plays is number && data.plays >= 0
+        && data.active is bool
+        && isValidTimestamp(data.createdAt)
+        && isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidCustomGameChunk(data) {
+      return data.keys().hasAll(['gameId', 'ownerId', 'index', 'data', 'createdAt'])
+        && data.keys().hasOnly(['gameId', 'ownerId', 'index', 'data', 'createdAt'])
+        && isValidId(data.gameId)
+        && isValidId(data.ownerId)
+        && data.index is number && data.index >= 0 && data.index <= 19
+        && data.data is string && data.data.size() >= 1 && data.data.size() <= 350000
+        && isValidTimestamp(data.createdAt);
+    }
+
+    // 14. Admin-managed Point Shop items
+    match /shopItems/{itemId} {
+      allow get: if isValidId(itemId);
+      allow list: if existing().active == true || isAdmin();
+      allow create: if isValidId(itemId) && isAdmin() && isValidShopItem(incoming())
+        && incoming().createdBy == request.auth.uid
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isValidId(itemId) && isAdmin() && isValidShopItem(incoming())
+        && incoming().createdBy == existing().createdBy
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time;
+      allow delete: if isValidId(itemId) && isAdmin();
+    }
+
+    // 15. Admin-uploaded HTML / ZIP-bundled web games
+    match /customGames/{gameId} {
+      allow get: if isValidId(gameId);
+      allow list: if existing().active == true || isAdmin();
+      allow create: if isValidId(gameId) && isAdmin() && isValidCustomGame(incoming())
+        && incoming().creatorId == request.auth.uid
+        && incoming().plays == 0
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isValidId(gameId) && isValidCustomGame(incoming()) && (
+        isAdmin() || (
+          isVerified()
+          && incoming().diff(existing()).affectedKeys().hasOnly(['plays', 'updatedAt'])
+          && incoming().plays == existing().plays + 1
+          && incoming().updatedAt == request.time
+        )
+      );
+      allow delete: if isValidId(gameId) && isAdmin();
+
+      match /chunks/{chunkId} {
+        allow get: if isValidId(gameId) && isValidId(chunkId);
+        allow list: if isValidId(gameId);
+        allow create: if isValidId(gameId) && isValidId(chunkId) && isAdmin() && isValidCustomGameChunk(incoming())
+          && incoming().gameId == gameId
+          && incoming().ownerId == request.auth.uid
+          && incoming().createdAt == request.time
+          && exists(/databases/$(database)/documents/customGames/$(gameId));
+        allow delete: if isValidId(gameId) && isValidId(chunkId) && isAdmin();
+      }
+    }
   }
 }

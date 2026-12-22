@@ -8,7 +8,6 @@ export type ModuleId =
   | 'world'
   | 'events'
   | 'community'
-  | 'ai'
   | 'shop'
   | 'links'
   | 'portal'
@@ -81,6 +80,9 @@ export interface GameEntry {
   thumbnail: string;
   builtinType?: 'cube_match' | 'obsidian_drift' | 'signal_grid' | 'custom_html';
   customHtml?: string;
+  sourceKind?: 'single_html' | 'zip_bundle';
+  fileName?: string;
+  isFirestoreGame?: boolean;
   plays: number;
   favorites: number;
   createdAt: string;
@@ -135,6 +137,7 @@ export interface ShopItem {
   previewStyle: string;
   deliveryType: string;
   active: boolean;
+  isFirestoreItem?: boolean;
 }
 
 export interface NoticeItem {

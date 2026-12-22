@@ -218,7 +218,7 @@ export const DashboardModule: React.FC<DashboardModuleProps> = ({
       );
     } else if (w.id === 'quick') {
       const items: { id: ModuleId; label: string; icon: React.ReactNode }[] = [
-        { id: 'ai', label: 'AI 도구', icon: <Sparkles className="w-4 h-4" /> },
+        { id: 'shop', label: '포인트 상점', icon: <Sparkles className="w-4 h-4" /> },
         { id: 'cloud', label: '개인 클라우드', icon: <Cloud className="w-4 h-4" /> },
         { id: 'links', label: '링크 관리', icon: <ExternalLink className="w-4 h-4" /> },
         { id: 'portal', label: '개인 포털', icon: <Gamepad2 className="w-4 h-4" /> },
@@ -310,7 +310,7 @@ export const DashboardModule: React.FC<DashboardModuleProps> = ({
               {isSignedIn ? `${userName}님의 One.base 워크스페이스` : '하나의 기반에서 연결되는 모든 서비스'}
             </h1>
             <p className="text-sm text-slate-200 leading-relaxed">
-              채팅, 게임, 다운로드, 개인 클라우드, 커뮤니티, 이벤트, AI 도구, 포인트 상점, 런처와 포털을 한곳에서 이용하세요.
+              채팅, 게임, 다운로드, 개인 클라우드, 커뮤니티, 이벤트, 포인트 상점, 런처와 포털을 한곳에서 이용하세요.
             </p>
           </div>
           <div className="flex flex-wrap items-center gap-3 shrink-0">

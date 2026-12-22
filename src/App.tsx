@@ -18,7 +18,6 @@ import {
   Shield,
   ShieldAlert,
   ShoppingBag,
-  Sparkles,
   User as UserIcon,
   Users,
   X,
@@ -36,7 +35,6 @@ import {
   type WalletAccount,
 } from './lib/types';
 import { AdminAuthGate, AdminConsoleView, SecurityConsoleView } from './modules/AdminSecurityModules';
-import { AiModule } from './modules/AiModule';
 import { AuthModal } from './modules/AuthModal';
 import { ChatModule } from './modules/ChatModule';
 import { CloudModule } from './modules/CloudModule';
@@ -117,7 +115,6 @@ const NAV_ITEMS: { id: ModuleId; label: string; group: string; icon: React.React
   { id: 'games', label: 'Game Center', group: '콘텐츠', icon: <Gamepad2 className="w-4 h-4" /> },
   { id: 'downloads', label: 'Download', group: '콘텐츠', icon: <Download className="w-4 h-4" /> },
   { id: 'cloud', label: 'Cloud', group: '콘텐츠', icon: <Cloud className="w-4 h-4" /> },
-  { id: 'ai', label: 'AI 도구', group: '도구', icon: <Sparkles className="w-4 h-4" /> },
   { id: 'shop', label: '포인트 상점', group: '도구', icon: <ShoppingBag className="w-4 h-4" /> },
   { id: 'links', label: '링크 관리', group: '도구', icon: <ExternalLink className="w-4 h-4" /> },
   { id: 'portal', label: '개인 포털', group: '도구', icon: <LayoutDashboard className="w-4 h-4" /> },
@@ -372,7 +369,7 @@ function OnebaseApp() {
               <input
                 value={globalSearch}
                 onChange={(e) => setGlobalSearch(e.target.value)}
-                placeholder="서비스 검색 (예: 게임, AI, 클라우드)"
+                placeholder="서비스 검색 (예: 게임, 채팅, 클라우드)"
                 className="bg-transparent text-xs text-[#0F172A] focus:outline-none w-52"
               />
             </form>
@@ -479,6 +476,8 @@ function OnebaseApp() {
               userId={userId}
               userName={displayName}
               isSignedIn={Boolean(user)}
+              isAdmin={Boolean(adminToken)}
+              adminToken={adminToken}
               onRefresh={refreshGlobal}
               onOpenAuth={() => setAuthOpen(true)}
               onNotify={notify}
@@ -517,12 +516,12 @@ function OnebaseApp() {
               onNotify={notify}
             />
           )}
-          {active === 'ai' && <AiModule />}
           {active === 'shop' && (
             <ShopPointsModule
               userId={userId}
               userName={displayName}
               isSignedIn={Boolean(user)}
+              isAdmin={Boolean(adminToken)}
               wallet={wallet}
               transactions={transactions}
               onRefreshWallet={refreshWallet}
@@ -598,7 +597,7 @@ function OnebaseApp() {
             { id: 'dashboard' as ModuleId, label: '홈', icon: <Home className="w-5 h-5" /> },
             { id: 'chat' as ModuleId, label: '채팅', icon: <MessageSquare className="w-5 h-5" /> },
             { id: 'games' as ModuleId, label: '게임', icon: <Gamepad2 className="w-5 h-5" /> },
-            { id: 'ai' as ModuleId, label: 'AI', icon: <Sparkles className="w-5 h-5" /> },
+            { id: 'shop' as ModuleId, label: '상점', icon: <ShoppingBag className="w-5 h-5" /> },
             { id: 'launcher' as ModuleId, label: '전체', icon: <Grid className="w-5 h-5" /> },
           ].map((tab) => (
             <button

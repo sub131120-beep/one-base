@@ -252,6 +252,61 @@
         "createdAt": { "type": "string", "format": "date-time" }
       },
       "required": ["ownerId", "friendUid", "friendName", "createdAt"]
+    },
+    "ShopItem": {
+      "title": "ShopItem",
+      "description": "Admin-managed virtual item sold in the One.base Point Shop",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string", "minLength": 1, "maxLength": 60 },
+        "description": { "type": "string", "maxLength": 300 },
+        "category": { "type": "string", "enum": ["테마", "배지", "칭호", "프로필 장식", "위젯", "게임 보상", "제작자 상품"] },
+        "price": { "type": "number" },
+        "stock": { "type": "number" },
+        "limitPerUser": { "type": "number" },
+        "previewStyle": { "type": "string", "maxLength": 120 },
+        "deliveryType": { "type": "string", "maxLength": 40 },
+        "active": { "type": "boolean" },
+        "createdBy": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["name", "description", "category", "price", "stock", "limitPerUser", "previewStyle", "deliveryType", "active", "createdBy", "createdAt", "updatedAt"]
+    },
+    "CustomGame": {
+      "title": "CustomGame",
+      "description": "Metadata for an admin-uploaded HTML or ZIP-bundled web game",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "genre": { "type": "string", "enum": ["아케이드", "퍼즐", "레이싱", "전략", "사용자 제작"] },
+        "description": { "type": "string", "minLength": 1, "maxLength": 400 },
+        "version": { "type": "string", "minLength": 1, "maxLength": 24 },
+        "creatorId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "creatorName": { "type": "string", "minLength": 1, "maxLength": 40 },
+        "sourceKind": { "type": "string", "enum": ["single_html", "zip_bundle"] },
+        "fileName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "sizeBytes": { "type": "number" },
+        "chunkCount": { "type": "number" },
+        "plays": { "type": "number" },
+        "active": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["title", "genre", "description", "version", "creatorId", "creatorName", "sourceKind", "fileName", "sizeBytes", "chunkCount", "plays", "active", "createdAt", "updatedAt"]
+    },
+    "CustomGameChunk": {
+      "title": "CustomGameChunk",
+      "description": "UTF-8 base64 chunk of an uploaded custom game HTML bundle",
+      "type": "object",
+      "properties": {
+        "gameId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "ownerId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "index": { "type": "number" },
+        "data": { "type": "string", "minLength": 1, "maxLength": 350000 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["gameId", "ownerId", "index", "data", "createdAt"]
     }
   },
   "firestore": {
@@ -318,6 +373,18 @@
     "/userFriends/{userId}/list/{friendUid}": {
       "schema": { "$ref": "#/entities/UserFriend" },
       "description": "Persistent per-user friend list"
+    },
+    "/shopItems/{itemId}": {
+      "schema": { "$ref": "#/entities/ShopItem" },
+      "description": "Admin-managed Point Shop items"
+    },
+    "/customGames/{gameId}": {
+      "schema": { "$ref": "#/entities/CustomGame" },
+      "description": "Admin-uploaded HTML/ZIP game metadata"
+    },
+    "/customGames/{gameId}/chunks/{chunkId}": {
+      "schema": { "$ref": "#/entities/CustomGameChunk" },
+      "description": "Chunked base64 payloads for admin-uploaded HTML/ZIP games"
     }
   }
 }

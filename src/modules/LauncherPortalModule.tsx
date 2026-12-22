@@ -23,7 +23,6 @@ const SERVICES: { id: ModuleId; name: string; cat: string; desc: string }[] = [
   { id: 'world', name: 'NEX 월드', cat: '공간', desc: '6개 통합 서비스 가상 공간 허브' },
   { id: 'events', name: 'Events', cat: '활동', desc: '실시간 이벤트 참여 및 보상' },
   { id: 'community', name: 'Community', cat: '소통', desc: '6개 게시판 및 댓글 소통' },
-  { id: 'ai', name: 'AI 도구', cat: '도구', desc: '채팅·요약·번역·코드 설명' },
   { id: 'shop', name: 'Point Shop', cat: '경제', desc: '포인트 내역 및 디지털 상점' },
   { id: 'links', name: 'Links', cat: '도구', desc: '무료 외부 링크 관리' },
   { id: 'portal', name: 'Portal', cat: '제작', desc: '나만의 개인 시작 페이지 제작' },
@@ -35,7 +34,7 @@ const SERVICES: { id: ModuleId; name: string; cat: string; desc: string }[] = [
 export const LauncherModule: React.FC<{ onNavigate: (m: ModuleId) => void }> = ({ onNavigate }) => {
   const [search, setSearch] = useState('');
   const [cat, setCat] = useState('전체');
-  const [favs, setFavs] = useState<ModuleId[]>(['chat', 'games', 'ai', 'cloud']);
+  const [favs, setFavs] = useState<ModuleId[]>(['chat', 'games', 'shop', 'cloud']);
 
   const cats = ['전체', '핵심', '소통', '콘텐츠', '보관함', '도구', '경제', '제작', '운영', '보안'];
   const filtered = SERVICES.filter((s) => (cat === '전체' || s.cat === cat) && s.name.toLowerCase().includes(search.toLowerCase()));

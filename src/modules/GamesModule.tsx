@@ -2,16 +2,39 @@ import React, { useEffect, useState } from 'react';
 import {
   addDoc,
   collection,
+  doc,
   getDocs,
+  increment,
   limit,
   orderBy,
   query,
   serverTimestamp,
+  updateDoc,
   where,
 } from 'firebase/firestore';
-import { Flag, Heart, Play, Plus, Search, ShieldCheck, Trophy, X } from 'lucide-react';
+import {
+  FileArchive,
+  FileCode2,
+  Flag,
+  Heart,
+  Play,
+  Plus,
+  Search,
+  ShieldCheck,
+  Trash2,
+  Trophy,
+  Upload,
+  X,
+} from 'lucide-react';
 import { SafeImage } from '../components/SafeImage';
 import { db } from '../lib/firebase';
+import {
+  deleteCustomGameFromFirestore,
+  loadCustomGameHtml,
+  packGameFile,
+  uploadCustomGameToFirestore,
+  type PackedGameResult,
+} from '../lib/gameBundle';
 import { apiFetch, type GameEntry } from '../lib/types';
 
 interface GamesModuleProps {
@@ -19,6 +42,8 @@ interface GamesModuleProps {
   userId: string;
   userName: string;
   isSignedIn: boolean;
+  isAdmin?: boolean;
+  adminToken?: string | null;
   onRefresh: () => void;
   onOpenAuth: () => void;
   onNotify: (msg: string) => void;
@@ -242,23 +267,79 @@ export const GamesModule: React.FC<GamesModuleProps> = ({
   userId,
   userName,
   isSignedIn,
+  isAdmin = false,
+  adminToken = null,
   onRefresh,
   onOpenAuth,
   onNotify,
 }) => {
   const [genre, setGenre] = useState<string>('전체');
   const [search, setSearch] = useState('');
+  const [firestoreGames, setFirestoreGames] = useState<GameEntry[]>([]);
   const [activeGame, setActiveGame] = useState<GameEntry | null>(null);
+  const [loadedHtml, setLoadedHtml] = useState<string>('');
+  const [loadingGame, setLoadingGame] = useState(false);
   const [scores, setScores] = useState<ScoreRow[]>([]);
   const [favorites, setFavorites] = useState<string[]>([]);
+
+  // Admin file-upload game submission state (single .html or integrated .zip bundle)
   const [showSubmit, setShowSubmit] = useState(false);
   const [formTitle, setFormTitle] = useState('');
   const [formGenre, setFormGenre] = useState<GameEntry['genre']>('사용자 제작');
   const [formDesc, setFormDesc] = useState('');
   const [formVersion, setFormVersion] = useState('1.0.0');
-  const [formHtml, setFormHtml] = useState(
-    '<!doctype html><html><body style="background:#F4F6FA;color:#0F172A;font-family:sans-serif;display:flex;align-items:center;justify-content:center;height:100vh;margin:0"><div style="text-align:center"><h2>One.base 샌드박스 게임</h2><button id="b" style="padding:10px 20px;margin-top:12px;background:#c8a97e;border:0;border-radius:8px;cursor:pointer">클릭: 0</button></div><script>let n=0;b.onclick=()=>b.textContent="클릭: "+(++n);</script></body></html>',
-  );
+  const [packedFile, setPackedFile] = useState<PackedGameResult | null>(null);
+  const [packing, setPacking] = useState(false);
+  const [uploadPct, setUploadPct] = useState<number | null>(null);
+  const [fileError, setFileError] = useState('');
+  const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null);
+
+  const loadCustomGames = async () => {
+    try {
+      const q = isAdmin
+        ? query(collection(db, 'customGames'), orderBy('createdAt', 'desc'), limit(50))
+        : query(collection(db, 'customGames'), where('active', '==', true), limit(50));
+      const snap = await getDocs(q);
+      const list: GameEntry[] = snap.docs.map((d) => {
+        const v = d.data() as {
+          title?: string;
+          genre?: GameEntry['genre'];
+          description?: string;
+          version?: string;
+          creatorId?: string;
+          creatorName?: string;
+          sourceKind?: 'single_html' | 'zip_bundle';
+          fileName?: string;
+          plays?: number;
+        };
+        return {
+          id: d.id,
+          title: v.title || '업로드 게임',
+          genre: v.genre || '사용자 제작',
+          description: v.description || '',
+          version: v.version || '1.0.0',
+          creatorId: v.creatorId || 'admin',
+          creatorName: v.creatorName || '관리자',
+          thumbnail: '/src/assets/images/onebase_game_arcade_1797854531650.jpg',
+          builtinType: 'custom_html',
+          sourceKind: v.sourceKind,
+          fileName: v.fileName,
+          isFirestoreGame: true,
+          plays: typeof v.plays === 'number' ? v.plays : 0,
+          favorites: 0,
+          createdAt: new Date().toISOString(),
+          updatedAt: new Date().toISOString(),
+        };
+      });
+      setFirestoreGames(list);
+    } catch {
+      setFirestoreGames([]);
+    }
+  };
+
+  useEffect(() => {
+    loadCustomGames().catch(() => {});
+  }, [isAdmin]);
 
   const loadLeaderboard = async (gameId: string) => {
     try {
@@ -277,8 +358,27 @@ export const GamesModule: React.FC<GamesModuleProps> = ({
 
   const openGame = async (g: GameEntry) => {
     setActiveGame(g);
-    await apiFetch(`/api/games/${g.id}/play`, { method: 'POST' }).catch(() => {});
-    onRefresh();
+    setLoadedHtml('');
+    if (g.isFirestoreGame) {
+      setLoadingGame(true);
+      try {
+        const html = await loadCustomGameHtml(g.id);
+        setLoadedHtml(html);
+        if (isSignedIn) {
+          updateDoc(doc(db, 'customGames', g.id), {
+            plays: increment(1),
+            updatedAt: serverTimestamp(),
+          }).catch(() => {});
+        }
+      } catch (err) {
+        onNotify(err instanceof Error ? err.message : '게임 파일을 불러오지 못했습니다.');
+      } finally {
+        setLoadingGame(false);
+      }
+    } else {
+      await apiFetch(`/api/games/${g.id}/play`, { method: 'POST' }).catch(() => {});
+      onRefresh();
+    }
     loadLeaderboard(g.id).catch(() => {});
   };
 
@@ -303,32 +403,83 @@ export const GamesModule: React.FC<GamesModuleProps> = ({
     }
   };
 
+  const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    setFileError('');
+    setPackedFile(null);
+    if (!file) return;
+    setPacking(true);
+    try {
+      const packed = await packGameFile(file);
+      setPackedFile(packed);
+      if (!formTitle.trim()) {
+        setFormTitle(file.name.replace(/\.(html|htm|zip)$/i, '').slice(0, 80));
+      }
+    } catch (err) {
+      setFileError(err instanceof Error ? err.message : '파일을 분석하지 못했습니다.');
+    } finally {
+      setPacking(false);
+      e.target.value = '';
+    }
+  };
+
   const handleSubmitGame = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!isSignedIn) {
-      onOpenAuth();
+    if (!isAdmin) {
+      onNotify('관리자 권한이 필요합니다.');
       return;
     }
+    if (!packedFile) {
+      setFileError('단일 .html 파일 또는 통합 .zip 파일을 먼저 선택해 주세요.');
+      return;
+    }
+    setUploadPct(0);
     try {
-      await apiFetch('/api/games', {
-        method: 'POST',
-        body: JSON.stringify({
-          title: formTitle.trim(),
-          genre: formGenre,
-          description: formDesc.trim(),
-          version: formVersion.trim() || '1.0.0',
-          creatorId: userId,
-          creatorName: userName,
-          customHtml: formHtml,
-        }),
+      await uploadCustomGameToFirestore({
+        title: formTitle.trim(),
+        genre: formGenre,
+        description: formDesc.trim(),
+        version: formVersion.trim() || '1.0.0',
+        creatorId: userId,
+        creatorName: userName,
+        packed: packedFile,
+        onProgress: setUploadPct,
       });
       setFormTitle('');
       setFormDesc('');
+      setFormVersion('1.0.0');
+      setPackedFile(null);
       setShowSubmit(false);
-      onRefresh();
-      onNotify('사용자 HTML5 게임이 등록되었습니다. (+40P)');
+      await loadCustomGames();
+      onNotify('게임 파일이 업로드되어 Game Center에 추가되었습니다.');
     } catch (err) {
-      onNotify(err instanceof Error ? err.message : '게임 등록 실패');
+      onNotify(err instanceof Error ? err.message : '게임 업로드에 실패했습니다.');
+    } finally {
+      setUploadPct(null);
+    }
+  };
+
+  const handleDeleteGame = async (g: GameEntry) => {
+    if (!isAdmin) return;
+    try {
+      if (g.isFirestoreGame) {
+        await deleteCustomGameFromFirestore(g.id);
+        setFirestoreGames((prev) => prev.filter((item) => item.id !== g.id));
+      } else if (adminToken && adminToken !== 'firebase-admin') {
+        await apiFetch(`/api/admin/games/${g.id}`, { method: 'DELETE' }, adminToken);
+        onRefresh();
+      } else {
+        onNotify('내장 기본 게임은 삭제할 수 없습니다.');
+        return;
+      }
+      if (activeGame?.id === g.id) {
+        setActiveGame(null);
+        setLoadedHtml('');
+      }
+      setConfirmDeleteId(null);
+      onNotify(`"${g.title}" 게임이 삭제되었습니다.`);
+    } catch {
+      onNotify('게임 삭제 권한을 확인해 주세요.');
     }
   };
 
@@ -352,7 +503,8 @@ export const GamesModule: React.FC<GamesModuleProps> = ({
     }
   };
 
-  const filtered = games
+  const allGames = [...firestoreGames, ...games];
+  const filtered = allGames
     .filter((g) => genre === '전체' || g.genre === genre)
     .filter((g) => !search.trim() || g.title.toLowerCase().includes(search.toLowerCase()));
 
@@ -362,16 +514,21 @@ export const GamesModule: React.FC<GamesModuleProps> = ({
         <div>
           <h1 className="text-2xl font-semibold text-[#0F172A]">One.base Game Center</h1>
           <p className="text-sm text-[#475569] mt-1">
-            웹게임을 즉시 실행하고 HTML5 창작 게임을 안전한 샌드박스에서 배포하세요.
+            웹게임을 즉시 실행하고, 관리자는 단일 .html 파일이나 통합 .zip 파일로 새 게임을 추가·삭제할 수 있습니다.
           </p>
         </div>
-        <button
-          onClick={() => setShowSubmit((v) => !v)}
-          className="inline-flex items-center gap-2 px-4 py-2 text-sm font-medium bg-[#4F46E5] text-white rounded-lg hover:bg-[#4338CA]"
-        >
-          <Plus className="w-4 h-4" />
-          게임 제출
-        </button>
+        {isAdmin && (
+          <button
+            onClick={() => {
+              setShowSubmit((v) => !v);
+              setFileError('');
+            }}
+            className="inline-flex items-center gap-2 px-4 py-2 text-sm font-medium bg-[#4F46E5] text-white rounded-lg hover:bg-[#4338CA]"
+          >
+            <Plus className="w-4 h-4" />
+            게임 추가 (파일 업로드)
+          </button>
+        )}
       </div>
 
       <div className="flex flex-wrap items-center justify-between gap-3">
@@ -381,7 +538,7 @@ export const GamesModule: React.FC<GamesModuleProps> = ({
               key={g}
               onClick={() => setGenre(g)}
               className={`px-3 py-1.5 text-xs font-medium rounded-md whitespace-nowrap ${
-                genre === g ? 'bg-[#E2E8F0] text-[#0F172A]' : 'text-[#475569] hover:text-[#0F172A]'
+                genre === g ? 'bg-[#EEF2FF] text-[#4338CA]' : 'text-[#475569] hover:text-[#0F172A]'
               }`}
             >
               {g}
@@ -399,18 +556,67 @@ export const GamesModule: React.FC<GamesModuleProps> = ({
         </div>
       </div>
 
-      {showSubmit && (
-        <form onSubmit={handleSubmitGame} className="bg-[#FFFFFF] border border-[#E2E8F0] rounded-xl p-5 space-y-3">
+      {isAdmin && showSubmit && (
+        <form onSubmit={handleSubmitGame} className="bg-[#FFFFFF] border border-[#CBD5E1] rounded-xl p-5 space-y-4">
           <div className="flex items-center gap-2 text-xs text-[#4F46E5]">
-            <ShieldCheck className="w-4 h-4" />
-            제출된 HTML5 게임은 격리된 iframe sandbox(allow-scripts)에서 실행되며 One.base 계정·관리자 영역에 접근할 수 없습니다.
+            <ShieldCheck className="w-4 h-4 shrink-0" />
+            업로드한 게임 파일은 격리된 샌드박스(iframe sandbox)에서 실행되며 One.base 계정·쿠키에 접근할 수 없습니다.
           </div>
+
+          <label className="flex flex-col items-center justify-center gap-2 p-6 border-2 border-dashed border-[#CBD5E1] rounded-xl bg-[#F4F6FA] hover:bg-[#EEF2FF]/60 cursor-pointer transition-colors">
+            <Upload className="w-6 h-6 text-[#4F46E5]" />
+            <div className="text-center">
+              <p className="text-sm font-medium text-[#0F172A]">
+                {packing ? '파일 분석 및 통합 중...' : '게임 파일 선택 (.html 또는 통합 .zip)'}
+              </p>
+              <p className="text-xs text-[#475569] mt-0.5">
+                단일 .html 파일 또는 HTML·JS·CSS·이미지·오디오가 들어있는 .zip 파일 (최대 4MB)
+              </p>
+            </div>
+            <input
+              type="file"
+              accept=".html,.htm,.zip"
+              onChange={handleFileChange}
+              disabled={packing || uploadPct !== null}
+              className="hidden"
+            />
+          </label>
+
+          {packedFile && (
+            <div className="flex flex-wrap items-center justify-between gap-3 px-4 py-3 rounded-lg bg-[#EEF2FF] border border-[#CBD5E1] text-xs text-[#0F172A]">
+              <div className="flex items-center gap-2 min-w-0">
+                {packedFile.sourceKind === 'zip_bundle' ? (
+                  <FileArchive className="w-4 h-4 text-[#4F46E5] shrink-0" />
+                ) : (
+                  <FileCode2 className="w-4 h-4 text-[#4F46E5] shrink-0" />
+                )}
+                <span className="truncate font-medium">{packedFile.fileName}</span>
+                <span className="text-[#475569] shrink-0 tabular-nums">
+                  {packedFile.sourceKind === 'zip_bundle'
+                    ? `통합 ZIP · 리소스 ${packedFile.inlinedCount}개 내장`
+                    : '단일 HTML'}{' '}
+                  · {(packedFile.sizeBytes / 1024).toFixed(1)} KB
+                </span>
+              </div>
+              <button
+                type="button"
+                onClick={() => setPackedFile(null)}
+                className="text-red-700 hover:underline shrink-0"
+              >
+                제거
+              </button>
+            </div>
+          )}
+
+          {fileError && <p className="text-xs text-red-700">{fileError}</p>}
+
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
             <input
               value={formTitle}
               onChange={(e) => setFormTitle(e.target.value)}
               placeholder="게임 이름"
               required
+              maxLength={80}
               className="px-3 py-2 text-sm bg-[#F4F6FA] border border-[#CBD5E1] rounded-lg text-[#0F172A]"
             />
             <select
@@ -428,6 +634,7 @@ export const GamesModule: React.FC<GamesModuleProps> = ({
               value={formVersion}
               onChange={(e) => setFormVersion(e.target.value)}
               placeholder="버전 (예: 1.0.0)"
+              maxLength={24}
               className="px-3 py-2 text-sm bg-[#F4F6FA] border border-[#CBD5E1] rounded-lg text-[#0F172A]"
             />
           </div>
@@ -436,20 +643,37 @@ export const GamesModule: React.FC<GamesModuleProps> = ({
             onChange={(e) => setFormDesc(e.target.value)}
             placeholder="게임 설명"
             required
+            maxLength={400}
             className="w-full px-3 py-2 text-sm bg-[#F4F6FA] border border-[#CBD5E1] rounded-lg text-[#0F172A]"
           />
-          <textarea
-            value={formHtml}
-            onChange={(e) => setFormHtml(e.target.value)}
-            rows={5}
-            className="w-full px-3 py-2 text-xs font-mono bg-[#F4F6FA] border border-[#CBD5E1] rounded-lg text-[#334155]"
-          />
+
+          {uploadPct !== null && (
+            <div className="space-y-1">
+              <div className="h-2 rounded-full bg-[#E2E8F0] overflow-hidden">
+                <div className="h-full bg-[#4F46E5] transition-all" style={{ width: `${uploadPct}%` }} />
+              </div>
+              <p className="text-xs text-[#475569] tabular-nums">업로드 중... {uploadPct}%</p>
+            </div>
+          )}
+
           <div className="flex justify-end gap-2">
-            <button type="button" onClick={() => setShowSubmit(false)} className="px-4 py-2 text-sm text-[#475569]">
+            <button
+              type="button"
+              onClick={() => {
+                setShowSubmit(false);
+                setPackedFile(null);
+                setFileError('');
+              }}
+              className="px-4 py-2 text-sm text-[#475569]"
+            >
               취소
             </button>
-            <button type="submit" className="px-4 py-2 text-sm font-medium bg-[#4F46E5] text-white rounded-lg">
-              등록
+            <button
+              type="submit"
+              disabled={!packedFile || uploadPct !== null}
+              className="px-4 py-2 text-sm font-medium bg-[#4F46E5] text-white rounded-lg hover:bg-[#4338CA] disabled:opacity-50"
+            >
+              {uploadPct !== null ? '저장 중...' : '게임 업로드'}
             </button>
           </div>
         </form>
@@ -462,6 +686,7 @@ export const GamesModule: React.FC<GamesModuleProps> = ({
               <h2 className="text-base font-semibold text-[#0F172A]">{activeGame.title}</h2>
               <p className="text-xs text-[#475569]">
                 {activeGame.creatorName} · v{activeGame.version} · {activeGame.genre}
+                {activeGame.sourceKind === 'zip_bundle' ? ' · 통합 파일' : activeGame.sourceKind === 'single_html' ? ' · 단일 HTML' : ''}
               </p>
             </div>
             <button onClick={() => setActiveGame(null)} className="p-1.5 rounded-lg text-[#475569] hover:text-[#0F172A]">
@@ -469,17 +694,21 @@ export const GamesModule: React.FC<GamesModuleProps> = ({
             </button>
           </div>
           <div className="grid grid-cols-1 lg:grid-cols-[1fr_280px]">
-            <div className="bg-[#F4F6FA] min-h-[380px] flex items-center justify-center p-4">
+            <div className="bg-[#F4F6FA] min-h-[420px] flex items-center justify-center p-4">
               {activeGame.builtinType === 'cube_match' && <CubeMatchGame onScore={recordScore} />}
               {activeGame.builtinType === 'signal_grid' && <SignalGridGame onScore={recordScore} />}
               {activeGame.builtinType === 'obsidian_drift' && <ObsidianDriftGame onScore={recordScore} />}
               {activeGame.builtinType === 'custom_html' && (
-                <iframe
-                  title={activeGame.title}
-                  sandbox="allow-scripts"
-                  srcDoc={activeGame.customHtml || ''}
-                  className="w-full h-[380px] rounded-lg border border-[#E2E8F0] bg-[#F4F6FA]"
-                />
+                loadingGame ? (
+                  <p className="text-sm text-[#475569]">게임 파일을 불러오는 중...</p>
+                ) : (
+                  <iframe
+                    title={activeGame.title}
+                    sandbox="allow-scripts allow-pointer-lock"
+                    srcDoc={activeGame.isFirestoreGame ? loadedHtml : activeGame.customHtml || ''}
+                    className="w-full h-[460px] rounded-lg border border-[#E2E8F0] bg-white"
+                  />
+                )
               )}
             </div>
             <div className="p-5 border-t lg:border-t-0 lg:border-l border-[#E2E8F0] space-y-4">
@@ -509,6 +738,7 @@ export const GamesModule: React.FC<GamesModuleProps> = ({
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
         {filtered.map((g) => {
           const isFav = favorites.includes(g.id);
+          const canDelete = isAdmin && (g.isFirestoreGame || (adminToken && adminToken !== 'firebase-admin'));
           return (
             <article
               key={g.id}
@@ -519,6 +749,7 @@ export const GamesModule: React.FC<GamesModuleProps> = ({
                 <div>
                   <p className="text-xs text-[#475569] tabular-nums">
                     {g.genre} · v{g.version} · 플레이 {g.plays}
+                    {g.sourceKind === 'zip_bundle' ? ' · ZIP 통합' : g.sourceKind === 'single_html' ? ' · HTML' : ''}
                   </p>
                   <h3 className="text-base font-semibold text-[#0F172A] mt-1">{g.title}</h3>
                   <p className="text-sm text-[#475569] mt-1.5 line-clamp-2">{g.description}</p>
@@ -531,7 +762,33 @@ export const GamesModule: React.FC<GamesModuleProps> = ({
                     <Play className="w-3.5 h-3.5" />
                     실행
                   </button>
-                  <div className="flex items-center gap-2">
+                  <div className="flex items-center gap-1.5">
+                    {canDelete && (
+                      confirmDeleteId === g.id ? (
+                        <div className="flex items-center gap-1">
+                          <button
+                            onClick={() => handleDeleteGame(g)}
+                            className="px-2 py-1 text-xs rounded bg-red-600 text-white hover:bg-red-500"
+                          >
+                            확인
+                          </button>
+                          <button
+                            onClick={() => setConfirmDeleteId(null)}
+                            className="px-2 py-1 text-xs rounded bg-[#EEF2F7] text-[#475569]"
+                          >
+                            취소
+                          </button>
+                        </div>
+                      ) : (
+                        <button
+                          onClick={() => setConfirmDeleteId(g.id)}
+                          className="p-2 rounded-lg text-red-700 hover:bg-red-50"
+                          title="게임 삭제"
+                        >
+                          <Trash2 className="w-4 h-4" />
+                        </button>
+                      )
+                    )}
                     <button
                       onClick={() =>
                         setFavorites((prev) =>
