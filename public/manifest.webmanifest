@@ -1,0 +1,33 @@
+{
+  "id": "/",
+  "name": "ATTIC ROOM · One.base",
+  "short_name": "ATTIC ROOM",
+  "description": "ATTIC ROOM(다락방) · One.base — 채팅, 게임, 다운로드, 클라우드, 커뮤니티, 포인트 상점을 한곳에서 이용하는 올인원 디지털 플랫폼.",
+  "lang": "ko",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "theme_color": "#F4F6FA",
+  "background_color": "#F4F6FA",
+  "icons": [
+    {
+      "src": "/pwa-192x192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/pwa-512x512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/pwa-maskable-512x512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}
