@@ -760,5 +760,48 @@ service cloud.firestore {
         allow update, delete: if isValidId(userId) && isValidId(txId) && isAdmin();
       }
     }
+
+    function isValidSiteBgm(data) {
+      return data.keys().hasAll(['title', 'fileName', 'mimeType', 'sizeBytes', 'chunkCount', 'updatedBy', 'updatedAt'])
+        && data.keys().hasOnly(['title', 'fileName', 'mimeType', 'sizeBytes', 'chunkCount', 'updatedBy', 'updatedAt'])
+        && data.title is string && data.title.size() >= 1 && data.title.size() <= 60
+        && data.fileName is string && data.fileName.size() >= 1 && data.fileName.size() <= 120
+        && data.mimeType is string && data.mimeType.size() >= 6 && data.mimeType.size() <= 64
+        && data.mimeType.matches('^audio/.+')
+        && data.sizeBytes is number && data.sizeBytes >= 1 && data.sizeBytes <= 3670016
+        && data.chunkCount is number && data.chunkCount >= 1 && data.chunkCount <= 20
+        && isValidId(data.updatedBy)
+        && isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidSiteBgmChunk(data) {
+      return data.keys().hasAll(['trackId', 'ownerId', 'index', 'data', 'createdAt'])
+        && data.keys().hasOnly(['trackId', 'ownerId', 'index', 'data', 'createdAt'])
+        && isValidId(data.trackId)
+        && isValidId(data.ownerId)
+        && data.index is number && data.index >= 0 && data.index <= 19
+        && data.data is string && data.data.size() >= 1 && data.data.size() <= 350000
+        && isValidTimestamp(data.createdAt);
+    }
+
+    // 19. Admin-uploaded global background music (chunked audio payload)
+    match /siteBgm/{trackId} {
+      allow get: if isValidId(trackId);
+      allow list: if isValidId(trackId);
+      allow create, update: if isValidId(trackId) && isAdmin() && isValidSiteBgm(incoming())
+        && incoming().updatedBy == request.auth.uid
+        && incoming().updatedAt == request.time;
+      allow delete: if isValidId(trackId) && isAdmin();
+
+      match /chunks/{chunkId} {
+        allow get, list: if isValidId(trackId);
+        allow create: if isValidId(trackId) && isValidId(chunkId) && isAdmin() && isValidSiteBgmChunk(incoming())
+          && incoming().trackId == trackId
+          && incoming().ownerId == request.auth.uid
+          && incoming().createdAt == request.time
+          && exists(/databases/$(database)/documents/siteBgm/$(trackId));
+        allow delete: if isValidId(trackId) && isValidId(chunkId) && isAdmin();
+      }
+    }
   }
 }

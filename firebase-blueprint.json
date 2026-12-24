@@ -362,6 +362,34 @@
         "createdAt": { "type": "string", "format": "date-time" }
       },
       "required": ["uid", "amount", "type", "reason", "createdAt"]
+    },
+    "SiteBgm": {
+      "title": "SiteBgm",
+      "description": "Metadata for admin-uploaded global background music track",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string", "minLength": 1, "maxLength": 60 },
+        "fileName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "mimeType": { "type": "string", "minLength": 6, "maxLength": 64, "pattern": "^audio/.+" },
+        "sizeBytes": { "type": "number" },
+        "chunkCount": { "type": "number" },
+        "updatedBy": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["title", "fileName", "mimeType", "sizeBytes", "chunkCount", "updatedBy", "updatedAt"]
+    },
+    "SiteBgmChunk": {
+      "title": "SiteBgmChunk",
+      "description": "Base64 chunk of an uploaded site background music audio file",
+      "type": "object",
+      "properties": {
+        "trackId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "ownerId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "index": { "type": "number" },
+        "data": { "type": "string", "minLength": 1, "maxLength": 350000 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["trackId", "ownerId", "index", "data", "createdAt"]
     }
   },
   "firestore": {
@@ -456,6 +484,14 @@
     "/userWallets/{userId}/transactions/{txId}": {
       "schema": { "$ref": "#/entities/WalletTransaction" },
       "description": "Point transaction history entries per user"
+    },
+    "/siteBgm/{trackId}": {
+      "schema": { "$ref": "#/entities/SiteBgm" },
+      "description": "Admin-uploaded global background music track metadata"
+    },
+    "/siteBgm/{trackId}/chunks/{chunkId}": {
+      "schema": { "$ref": "#/entities/SiteBgmChunk" },
+      "description": "Chunked base64 payloads for admin-uploaded background music"
     }
   }
 }

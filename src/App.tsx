@@ -22,6 +22,7 @@ import {
   Users,
   X,
 } from 'lucide-react';
+import { BgmPlayer } from './components/BgmPlayer';
 import { AppErrorBoundary } from './components/ErrorBoundary';
 import { auth, db, testFirestoreConnection } from './lib/firebase';
 import { fetchWalletFromFirestore, performDailyCheckInInFirestore } from './lib/wallet';
@@ -389,6 +390,7 @@ function OnebaseApp() {
                 Lv.{wallet?.level ?? 1} · {(wallet?.points ?? 0).toLocaleString()} P
               </button>
             )}
+            <BgmPlayer userId={userId} isAdmin={Boolean(adminToken)} onNotify={notify} />
             <div className="relative">
               <button
                 onClick={() => setShowNotif((v) => !v)}
