@@ -441,7 +441,7 @@
         "itemId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
         "ownerId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
         "index": { "type": "number" },
-        "data": { "type": "string", "minLength": 1, "maxLength": 350000 },
+        "data": { "type": "string", "minLength": 1, "maxLength": 700000 },
         "createdAt": { "type": "string", "format": "date-time" }
       },
       "required": ["itemId", "ownerId", "index", "data", "createdAt"]

@@ -16,10 +16,12 @@ import {
 import { db } from './firebase';
 
 export const DOWNLOAD_CATEGORIES_DOC_ID = 'downloadCategories';
-export const MAX_DOWNLOAD_BYTES = 3_670_016; // 3.5 MiB binary
-export const DOWNLOAD_CHUNK_CHAR_SIZE = 260_000;
-export const MAX_DOWNLOAD_CHUNKS = 20;
+export const MAX_DOWNLOAD_BYTES = 20_971_520; // 20 MiB binary
+export const DOWNLOAD_RAW_CHUNK_BYTES = 480_000; // multiple of 3 -> 640,000 base64 chars per chunk
+export const DOWNLOAD_CHUNK_CHAR_SIZE = 640_000;
+export const MAX_DOWNLOAD_CHUNKS = 50;
 export const MAX_DOWNLOAD_CATEGORIES = 30;
+const UPLOAD_CONCURRENCY = 3;
 
 export const DEFAULT_DOWNLOAD_CATEGORIES: string[] = [
   '일반 파일',
@@ -260,13 +262,9 @@ export async function uploadDownloadItemToFirestore(
 
   const codeHash = params.mode === 'code' ? await hashDownloadCode(params.code || '') : '';
 
-  const buffer = await params.file.arrayBuffer();
-  const base64 = uint8ToBase64(new Uint8Array(buffer));
-  const chunks: string[] = [];
-  for (let i = 0; i < base64.length; i += DOWNLOAD_CHUNK_CHAR_SIZE) {
-    chunks.push(base64.slice(i, i + DOWNLOAD_CHUNK_CHAR_SIZE));
-  }
-  if (chunks.length === 0 || chunks.length > MAX_DOWNLOAD_CHUNKS) {
+  const rawBytes = new Uint8Array(await params.file.arrayBuffer());
+  const chunkCount = Math.ceil(rawBytes.length / DOWNLOAD_RAW_CHUNK_BYTES);
+  if (chunkCount <= 0 || chunkCount > MAX_DOWNLOAD_CHUNKS) {
     throw new Error('파일 크기가 분할 저장 한도를 초과했습니다.');
   }
 
@@ -282,7 +280,7 @@ export async function uploadDownloadItemToFirestore(
     fileName: safeFileName,
     mimeType: safeMimeType,
     sizeBytes: params.file.size,
-    chunkCount: chunks.length,
+    chunkCount,
     mode: params.mode,
     codeHash,
     previewImage: safePreview,
@@ -294,21 +292,34 @@ export async function uploadDownloadItemToFirestore(
   };
 
   await setDoc(itemRef, payload);
-  params.onProgress?.(10);
+  params.onProgress?.(5);
 
   const writtenChunkIds: string[] = [];
+  let completed = 0;
   try {
-    for (let i = 0; i < chunks.length; i++) {
-      const chunkId = `chunk-${String(i).padStart(3, '0')}`;
-      await setDoc(doc(db, 'downloadItems', itemId, 'chunks', chunkId), {
-        itemId,
-        ownerId: params.creatorId,
-        index: i,
-        data: chunks[i],
-        createdAt: serverTimestamp(),
-      });
-      writtenChunkIds.push(chunkId);
-      params.onProgress?.(10 + Math.round(((i + 1) / chunks.length) * 90));
+    for (let start = 0; start < chunkCount; start += UPLOAD_CONCURRENCY) {
+      const batchIndices: number[] = [];
+      for (let i = start; i < Math.min(start + UPLOAD_CONCURRENCY, chunkCount); i++) {
+        batchIndices.push(i);
+      }
+      await Promise.all(
+        batchIndices.map(async (i) => {
+          const offset = i * DOWNLOAD_RAW_CHUNK_BYTES;
+          const slice = rawBytes.subarray(offset, Math.min(offset + DOWNLOAD_RAW_CHUNK_BYTES, rawBytes.length));
+          const encoded = uint8ToBase64(slice);
+          const chunkId = `chunk-${String(i).padStart(3, '0')}`;
+          await setDoc(doc(db, 'downloadItems', itemId, 'chunks', chunkId), {
+            itemId,
+            ownerId: params.creatorId,
+            index: i,
+            data: encoded,
+            createdAt: serverTimestamp(),
+          });
+          writtenChunkIds.push(chunkId);
+          completed += 1;
+          params.onProgress?.(5 + Math.round((completed / chunkCount) * 95));
+        }),
+      );
     }
   } catch (err) {
     // Clean up partial upload so broken items don't remain
@@ -331,7 +342,7 @@ export async function uploadDownloadItemToFirestore(
     fileName: safeFileName,
     mimeType: safeMimeType,
     sizeBytes: params.file.size,
-    chunkCount: chunks.length,
+    chunkCount,
     mode: params.mode,
     codeHash,
     previewImage: safePreview,
@@ -350,19 +361,32 @@ export async function triggerBrowserFileDownload(item: DownloadItemRecord): Prom
   if (chunksSnap.empty) {
     throw new Error('저장된 파일 데이터를 찾을 수 없습니다.');
   }
-  const combinedBase64 = chunksSnap.docs
+  const rawChunks = chunksSnap.docs
     .map((d) => {
       const data = d.data();
       return typeof data.data === 'string' ? data.data : '';
     })
-    .join('');
+    .filter((s) => s.length > 0);
 
-  if (!combinedBase64) {
+  if (rawChunks.length === 0) {
     throw new Error('파일 데이터를 복원하지 못했습니다.');
   }
 
-  const bytes = base64ToUint8(combinedBase64);
-  const blob = new Blob([bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength) as ArrayBuffer], {
+  // Decode each aligned chunk straight into a BlobPart to avoid giant string spikes on mobile
+  const allAligned = rawChunks.slice(0, -1).every((s) => s.length % 4 === 0);
+  const blobParts: BlobPart[] = allAligned
+    ? rawChunks.map((s) => {
+        const bytes = base64ToUint8(s);
+        return bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength) as ArrayBuffer;
+      })
+    : [
+        (() => {
+          const bytes = base64ToUint8(rawChunks.join(''));
+          return bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength) as ArrayBuffer;
+        })(),
+      ];
+
+  const blob = new Blob(blobParts, {
     type: item.mimeType || 'application/octet-stream',
   });
   const url = URL.createObjectURL(blob);

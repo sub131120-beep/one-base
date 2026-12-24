@@ -826,8 +826,8 @@ service cloud.firestore {
         && data.creatorName is string && data.creatorName.size() >= 1 && data.creatorName.size() <= 40
         && data.fileName is string && data.fileName.size() >= 1 && data.fileName.size() <= 120
         && data.mimeType is string && data.mimeType.size() >= 1 && data.mimeType.size() <= 100
-        && data.sizeBytes is number && data.sizeBytes >= 1 && data.sizeBytes <= 3670016
-        && data.chunkCount is number && data.chunkCount >= 1 && data.chunkCount <= 20
+        && data.sizeBytes is number && data.sizeBytes >= 1 && data.sizeBytes <= 20971520
+        && data.chunkCount is number && data.chunkCount >= 1 && data.chunkCount <= 50
         && data.mode in ['free', 'code']
         && (!('codeHash' in data) || (data.codeHash is string && data.codeHash.size() <= 80))
         && (!('previewImage' in data) || (data.previewImage is string && data.previewImage.size() <= 350000 && (data.previewImage == '' || data.previewImage.matches('^data:image/(webp|jpeg|png);base64,.*'))))
@@ -843,8 +843,8 @@ service cloud.firestore {
         && data.keys().hasOnly(['itemId', 'ownerId', 'index', 'data', 'createdAt'])
         && isValidId(data.itemId)
         && isValidId(data.ownerId)
-        && data.index is number && data.index >= 0 && data.index <= 19
-        && data.data is string && data.data.size() >= 1 && data.data.size() <= 350000
+        && data.index is number && data.index >= 0 && data.index <= 49
+        && data.data is string && data.data.size() >= 1 && data.data.size() <= 700000
         && isValidTimestamp(data.createdAt);
     }
 
