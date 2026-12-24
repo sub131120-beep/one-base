@@ -803,5 +803,129 @@ service cloud.firestore {
         allow delete: if isValidId(trackId) && isValidId(chunkId) && isAdmin();
       }
     }
+
+    function isValidDownloadCategoriesConfig(data) {
+      return data.keys().hasAll(['categories', 'updatedBy', 'updatedAt'])
+        && data.keys().hasOnly(['categories', 'updatedBy', 'updatedAt'])
+        && data.categories is list
+        && data.categories.size() >= 1 && data.categories.size() <= 30
+        && data.categories[0] is string && data.categories[0].size() >= 1 && data.categories[0].size() <= 30
+        && data.categories[data.categories.size() - 1] is string && data.categories[data.categories.size() - 1].size() >= 1 && data.categories[data.categories.size() - 1].size() <= 30
+        && isValidId(data.updatedBy)
+        && isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidDownloadItem(data) {
+      return data.keys().hasAll(['name', 'category', 'description', 'version', 'creatorId', 'creatorName', 'fileName', 'mimeType', 'sizeBytes', 'chunkCount', 'mode', 'downloads', 'likes', 'active', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['name', 'category', 'description', 'version', 'creatorId', 'creatorName', 'fileName', 'mimeType', 'sizeBytes', 'chunkCount', 'mode', 'codeHash', 'previewImage', 'downloads', 'likes', 'active', 'createdAt', 'updatedAt'])
+        && data.name is string && data.name.size() >= 1 && data.name.size() <= 80
+        && data.category is string && data.category.size() >= 1 && data.category.size() <= 40
+        && data.description is string && data.description.size() <= 1000
+        && data.version is string && data.version.size() >= 1 && data.version.size() <= 24
+        && isValidId(data.creatorId)
+        && data.creatorName is string && data.creatorName.size() >= 1 && data.creatorName.size() <= 40
+        && data.fileName is string && data.fileName.size() >= 1 && data.fileName.size() <= 120
+        && data.mimeType is string && data.mimeType.size() >= 1 && data.mimeType.size() <= 100
+        && data.sizeBytes is number && data.sizeBytes >= 1 && data.sizeBytes <= 3670016
+        && data.chunkCount is number && data.chunkCount >= 1 && data.chunkCount <= 20
+        && data.mode in ['free', 'code']
+        && (!('codeHash' in data) || (data.codeHash is string && data.codeHash.size() <= 80))
+        && (!('previewImage' in data) || (data.previewImage is string && data.previewImage.size() <= 350000 && (data.previewImage == '' || data.previewImage.matches('^data:image/(webp|jpeg|png);base64,.*'))))
+        && data.downloads is number && data.downloads >= 0
+        && data.likes is number && data.likes >= 0
+        && data.active is bool
+        && isValidTimestamp(data.createdAt)
+        && isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidDownloadChunk(data) {
+      return data.keys().hasAll(['itemId', 'ownerId', 'index', 'data', 'createdAt'])
+        && data.keys().hasOnly(['itemId', 'ownerId', 'index', 'data', 'createdAt'])
+        && isValidId(data.itemId)
+        && isValidId(data.ownerId)
+        && data.index is number && data.index >= 0 && data.index <= 19
+        && data.data is string && data.data.size() >= 1 && data.data.size() <= 350000
+        && isValidTimestamp(data.createdAt);
+    }
+
+    function isValidDownloadComment(data) {
+      return data.keys().hasAll(['itemId', 'authorId', 'authorName', 'text', 'createdAt'])
+        && data.keys().hasOnly(['itemId', 'authorId', 'authorName', 'text', 'createdAt'])
+        && isValidId(data.itemId)
+        && isValidId(data.authorId)
+        && data.authorName is string && data.authorName.size() >= 1 && data.authorName.size() <= 40
+        && data.text is string && data.text.size() >= 1 && data.text.size() <= 500
+        && isValidTimestamp(data.createdAt);
+    }
+
+    // 20. Site-wide admin-managed configuration (e.g. downloadCategories)
+    match /siteConfig/{configId} {
+      allow get: if isValidId(configId);
+      allow list: if false;
+      allow create, update: if isValidId(configId) && isAdmin()
+        && isValidDownloadCategoriesConfig(incoming())
+        && incoming().updatedBy == request.auth.uid
+        && incoming().updatedAt == request.time;
+      allow delete: if isValidId(configId) && isAdmin();
+    }
+
+    // 21. Download Center uploaded files (chunked payloads) and comments
+    match /downloadItems/{itemId} {
+      allow get: if isValidId(itemId);
+      allow list: if existing().active == true || isAdmin();
+      allow create: if isValidId(itemId) && isSignedIn() && isValidDownloadItem(incoming())
+        && incoming().creatorId == request.auth.uid
+        && incoming().downloads == 0
+        && incoming().likes == 0
+        && incoming().active == true
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isValidId(itemId) && isSignedIn() && isValidDownloadItem(incoming()) && (
+        isAdmin()
+        || (
+          existing().creatorId == request.auth.uid
+          && incoming().creatorId == existing().creatorId
+          && incoming().createdAt == existing().createdAt
+          && incoming().downloads == existing().downloads
+          && incoming().likes == existing().likes
+          && incoming().fileName == existing().fileName
+          && incoming().mimeType == existing().mimeType
+          && incoming().sizeBytes == existing().sizeBytes
+          && incoming().chunkCount == existing().chunkCount
+          && incoming().diff(existing()).affectedKeys().hasOnly(['name', 'category', 'description', 'version', 'mode', 'codeHash', 'previewImage', 'active', 'updatedAt'])
+          && incoming().updatedAt == request.time
+        )
+        || (
+          incoming().diff(existing()).affectedKeys().hasOnly(['downloads', 'updatedAt'])
+          && incoming().downloads == existing().downloads + 1
+          && incoming().updatedAt == request.time
+        )
+        || (
+          incoming().diff(existing()).affectedKeys().hasOnly(['likes', 'updatedAt'])
+          && incoming().likes == existing().likes + 1
+          && incoming().updatedAt == request.time
+        )
+      );
+      allow delete: if isValidId(itemId) && isSignedIn() && (existing().creatorId == request.auth.uid || isAdmin());
+
+      match /chunks/{chunkId} {
+        allow get, list: if isValidId(itemId);
+        allow create: if isValidId(itemId) && isValidId(chunkId) && isSignedIn() && isValidDownloadChunk(incoming())
+          && incoming().itemId == itemId
+          && incoming().ownerId == request.auth.uid
+          && incoming().createdAt == request.time
+          && exists(/databases/$(database)/documents/downloadItems/$(itemId));
+        allow delete: if isValidId(itemId) && isValidId(chunkId) && isSignedIn() && (existing().ownerId == request.auth.uid || isAdmin());
+      }
+
+      match /comments/{commentId} {
+        allow get, list: if isValidId(itemId);
+        allow create: if isValidId(itemId) && isValidId(commentId) && isSignedIn() && isValidDownloadComment(incoming())
+          && incoming().itemId == itemId
+          && incoming().authorId == request.auth.uid
+          && incoming().createdAt == request.time;
+        allow delete: if isValidId(itemId) && isValidId(commentId) && isSignedIn() && (existing().authorId == request.auth.uid || isAdmin());
+      }
+    }
   }
 }

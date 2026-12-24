@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#6366F1" />
+      <stop offset="50%" stop-color="#4F46E5" />
+      <stop offset="100%" stop-color="#3730A3" />
+    </linearGradient>
+    <linearGradient id="glow" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#FEF3C7" />
+      <stop offset="100%" stop-color="#FDE68A" />
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" rx="112" fill="url(#bg)" />
+  <!-- Subtle attic gable roof -->
+  <path
+    d="M116 266 L256 138 L396 266"
+    fill="none"
+    stroke="#FFFFFF"
+    stroke-width="34"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+  />
+  <!-- Room walls connecting down to base -->
+  <path
+    d="M158 242 V366 H354 V242"
+    fill="none"
+    stroke="#FFFFFF"
+    stroke-width="28"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+  />
+  <!-- Warm glowing attic window -->
+  <rect x="220" y="252" width="72" height="68" rx="14" fill="url(#glow)" />
+  <line x1="256" y1="252" x2="256" y2="320" stroke="#4F46E5" stroke-width="8" />
+  <line x1="220" y1="286" x2="292" y2="286" stroke="#4F46E5" stroke-width="8" />
+  <!-- One.base foundation line -->
+  <rect x="132" y="378" width="248" height="22" rx="11" fill="#FFFFFF" opacity="0.92" />
+</svg>

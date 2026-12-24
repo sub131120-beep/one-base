@@ -24,6 +24,8 @@ import {
 } from 'lucide-react';
 import { BgmPlayer } from './components/BgmPlayer';
 import { AppErrorBoundary } from './components/ErrorBoundary';
+import { OfflineIndicator } from './components/OfflineIndicator';
+import { PWAInstallButton } from './components/PWAInstallButton';
 import { auth, db, testFirestoreConnection } from './lib/firebase';
 import { fetchWalletFromFirestore, performDailyCheckInInFirestore } from './lib/wallet';
 import {
@@ -331,7 +333,7 @@ function OnebaseApp() {
                 <X className="w-5 h-5" />
               </button>
             </div>
-            <div className="pt-4 space-y-1">
+            <div className="pt-4 space-y-1 flex-1">
               {NAV_ITEMS.map((item) => (
                 <button
                   key={item.id}
@@ -347,6 +349,9 @@ function OnebaseApp() {
                   <span>{item.label}</span>
                 </button>
               ))}
+            </div>
+            <div className="pt-4 mt-4 border-t border-[#E2E8F0]">
+              <PWAInstallButton variant="drawer" onAfterAction={() => setMobileMenuOpen(false)} />
             </div>
           </div>
         </div>
@@ -381,7 +386,7 @@ function OnebaseApp() {
             </form>
           </div>
 
-          <div className="flex items-center gap-3 shrink-0">
+          <div className="flex items-center gap-1.5 sm:gap-2.5 shrink-0">
             {user && (
               <button
                 onClick={() => setActive('shop')}
@@ -390,6 +395,7 @@ function OnebaseApp() {
                 Lv.{wallet?.level ?? 1} · {(wallet?.points ?? 0).toLocaleString()} P
               </button>
             )}
+            <PWAInstallButton variant="header" />
             <BgmPlayer userId={userId} isAdmin={Boolean(adminToken)} onNotify={notify} />
             <div className="relative">
               <button
@@ -624,6 +630,7 @@ function OnebaseApp() {
       </div>
 
       <AuthModal open={authOpen} onClose={() => setAuthOpen(false)} onNotify={notify} />
+      <OfflineIndicator />
 
       {toast && (
         <div className="fixed bottom-20 lg:bottom-6 right-4 z-50 max-w-sm bg-white border border-[#E2E8F0] text-sm text-[#0F172A] px-4 py-3 rounded-xl shadow-lg shadow-slate-900/10">

@@ -390,6 +390,74 @@
         "createdAt": { "type": "string", "format": "date-time" }
       },
       "required": ["trackId", "ownerId", "index", "data", "createdAt"]
+    },
+    "DownloadCategoriesConfig": {
+      "title": "DownloadCategoriesConfig",
+      "description": "Admin-managed category list for the Download Center",
+      "type": "object",
+      "properties": {
+        "categories": {
+          "type": "array",
+          "items": { "type": "string", "minLength": 1, "maxLength": 30 },
+          "minItems": 1,
+          "maxItems": 30
+        },
+        "updatedBy": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["categories", "updatedBy", "updatedAt"]
+    },
+    "DownloadItem": {
+      "title": "DownloadItem",
+      "description": "Metadata for an uploaded downloadable file in the Download Center",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "category": { "type": "string", "minLength": 1, "maxLength": 40 },
+        "description": { "type": "string", "maxLength": 1000 },
+        "version": { "type": "string", "minLength": 1, "maxLength": 24 },
+        "creatorId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "creatorName": { "type": "string", "minLength": 1, "maxLength": 40 },
+        "fileName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "mimeType": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "sizeBytes": { "type": "number" },
+        "chunkCount": { "type": "number" },
+        "mode": { "type": "string", "enum": ["free", "code"] },
+        "codeHash": { "type": "string", "maxLength": 80 },
+        "previewImage": { "type": "string", "maxLength": 350000, "pattern": "^data:image/(webp|jpeg|png);base64,.*" },
+        "downloads": { "type": "number" },
+        "likes": { "type": "number" },
+        "active": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["name", "category", "description", "version", "creatorId", "creatorName", "fileName", "mimeType", "sizeBytes", "chunkCount", "mode", "downloads", "likes", "active", "createdAt", "updatedAt"]
+    },
+    "DownloadChunk": {
+      "title": "DownloadChunk",
+      "description": "Base64 chunk of an uploaded file in the Download Center",
+      "type": "object",
+      "properties": {
+        "itemId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "ownerId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "index": { "type": "number" },
+        "data": { "type": "string", "minLength": 1, "maxLength": 350000 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["itemId", "ownerId", "index", "data", "createdAt"]
+    },
+    "DownloadComment": {
+      "title": "DownloadComment",
+      "description": "User comment on a Download Center file",
+      "type": "object",
+      "properties": {
+        "itemId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "authorId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "authorName": { "type": "string", "minLength": 1, "maxLength": 40 },
+        "text": { "type": "string", "minLength": 1, "maxLength": 500 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["itemId", "authorId", "authorName", "text", "createdAt"]
     }
   },
   "firestore": {
@@ -492,6 +560,22 @@
     "/siteBgm/{trackId}/chunks/{chunkId}": {
       "schema": { "$ref": "#/entities/SiteBgmChunk" },
       "description": "Chunked base64 payloads for admin-uploaded background music"
+    },
+    "/siteConfig/{configId}": {
+      "schema": { "$ref": "#/entities/DownloadCategoriesConfig" },
+      "description": "Site-wide admin-managed configuration documents including downloadCategories"
+    },
+    "/downloadItems/{itemId}": {
+      "schema": { "$ref": "#/entities/DownloadItem" },
+      "description": "Download Center uploaded file metadata"
+    },
+    "/downloadItems/{itemId}/chunks/{chunkId}": {
+      "schema": { "$ref": "#/entities/DownloadChunk" },
+      "description": "Chunked base64 payloads for Download Center uploaded files"
+    },
+    "/downloadItems/{itemId}/comments/{commentId}": {
+      "schema": { "$ref": "#/entities/DownloadComment" },
+      "description": "Comments under Download Center files"
     }
   }
 }
